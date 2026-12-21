@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖地Spot [BETA] | アニメ聖地巡礼マップ</title>
+  <meta name="description" content="アニメの舞台・踏切・神社・カフェなど、実在する聖地巡礼スポットをみんなで共有するWikiマップ。" />
+
+  <!-- OGP / Twitter Card -->
+  <meta property="og:title" content="聖地Spot [BETA] | アニメ聖地巡礼マップ" />
+  <meta property="og:description" content="アニメと現実世界がリンクする聖地（駅・踏切・神社・カフェ・街並み）をみんなで残すWikiマップ。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://seichispot.vercel.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="聖地Spot [BETA] | アニメ聖地巡礼マップ" />
+  <meta name="twitter:description" content="アニメの舞台・踏切・神社・カフェをみんなで共有する聖地巡礼Wikiマップ。" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --header-bg: #1a2035;
+      --paper: #f6f7fb;
+      --panel: #ffffff;
+      --ink: #1e2433;
+      --muted: #647087;
+      --accent: #e11d48;
+      --accent-dark: #be123c;
+      --accent-soft: #ffe4e6;
+      --green: #0f766e;
+      --border: #dfe4ee;
+      --chip-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
+    body { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+    /* CABECERA */
+    header {
+      background: var(--header-bg); color: #f8fafc; padding: 8px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 1000;
+      border-bottom: 2px solid var(--accent);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hanko-logo {
+      width: 34px; height: 34px; border: 2px solid #fb7185; border-radius: 7px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.15rem; flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .brand-text p { font-size: 0.68rem; color: #cbd5e1; white-space: nowrap; }
+    .beta-badge {
+      display: inline-block; background: rgba(225, 29, 72, 0.28); color: #fda4af;
+      border: 1px solid #fb7185; font-size: 0.62rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 5px; letter-spacing: 0.06em; vertical-align: middle;
+    }
+
+    .header-search { flex: 1; max-width: 440px; position: relative; display: flex; align-items: center; }
+    .header-search input {
+      width: 100%; background: #262f4b; border: 1px solid #3e4c75; color: #fff;
+      padding: 7px 12px 7px 32px; border-radius: 8px; font-size: 0.85rem; outline: none;
+    }
+    .header-search input::placeholder { color: #94a3b8; }
+    .header-search span { position: absolute; left: 10px; font-size: 0.85rem; opacity: 0.8; }
+
+    .header-btns { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .btn-info, .btn-auth {
+      background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+      padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-info:hover, .btn-auth:hover { background: rgba(255,255,255,0.22); }
+    .btn-auth.logged-in { background: rgba(15, 118, 110, 0.55); border-color: #5eead4; }
+    .btn-post {
+      background: var(--accent); color: #fff; border: none; padding: 7px 14px;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-post:hover { background: var(--accent-dark); }
+
+    /* FRANJA MINI-RANKING TOP 3 MENSUAL */
+    .ranking-bar {
+      background: #232b45; color: #f8fafc; padding: 5px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 0.76rem; border-bottom: 1px solid #334066; z-index: 999;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .ranking-items { display: flex; align-items: center; gap: 14px; }
+    .rank-title { color: #fde047; font-weight: 800; }
+    .rank-chip { cursor: pointer; color: #e2e8f0; }
+    .rank-chip:hover { color: #fda4af; text-decoration: underline; }
+    .btn-badges {
+      background: rgba(253, 224, 71, 0.14); color: #fde047; border: 1px solid #fde047;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* WORKSPACE 3 COLUMNAS */
+    .workspace { flex: 1; display: grid; grid-template-columns: 295px 1fr 295px; overflow: hidden; position: relative; }
+    .sidebar { background: var(--panel); padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .sidebar-left { border-right: 1px solid var(--border); }
+    .sidebar-right { border-left: 1px solid var(--border); }
+
+    .sec-head {
+      font-size: 0.88rem; font-weight: 800; color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+
+    /* CHIPS POPULARES DE ANIME */
+    .popular-anime-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    }
+    .popular-anime-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .anime-pill {
+      background: #fff; border: 1px solid var(--border); color: var(--ink);
+      padding: 4px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; cursor: pointer;
+    }
+    .anime-pill:hover, .anime-pill.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark);
+    }
+
+    /* CATEGORÍAS Y SUBCATEGORÍAS CON ? */
+    .cat-group { border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px; }
+    .cat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 6px; border-radius: 7px; transition: background 0.15s;
+    }
+    .cat-row:hover { background: var(--chip-bg); }
+    .cat-main-label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.9rem; font-weight: 800; color: var(--ink); cursor: pointer; flex: 1;
+    }
+    .cat-main-label input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+    .cat-icon { font-size: 1.08rem; }
+
+    .q-btn {
+      width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1;
+      background: #fff; color: var(--muted); font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .q-btn.mini { width: 19px; height: 19px; font-size: 0.68rem; }
+    .q-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .subcat-list { margin-top: 4px; padding-left: 24px; display: flex; flex-direction: column; gap: 5px; }
+    .subcat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 3px 5px; border-radius: 5px;
+    }
+    .subcat-row:hover { background: var(--chip-bg); }
+    .subcat-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; font-weight: 500; color: #334155; cursor: pointer; flex: 1;
+    }
+    .subcat-item input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+    /* FILTROS RÁPIDOS (4 BOTONES) */
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .pill-toggle {
+      display: flex; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 999px;
+      border: 1px solid var(--border); background: #fff; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; user-select: none; justify-content: center; text-align: center;
+    }
+    .pill-toggle.active { background: #ccfbf1; border-color: var(--green); color: var(--green); font-weight: 800; }
+
+    #map { width: 100%; height: 100%; z-index: 1; }
+
+    /* PIN PERSONALIZADO POR SUBCATEGORÍA */
+    .subcat-pin {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 50%; background: #ffffff;
+      border: 2.5px solid var(--accent); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
+      font-size: 1.15rem; line-height: 1; transition: transform 0.15s;
+    }
+    .subcat-pin:hover { transform: scale(1.14); }
+
+    @keyframes lineFlow { to { stroke-dashoffset: -24; } }
+    .animated-anime-line { animation: lineFlow 1.1s linear infinite; }
+
+    /* BANNER MODO DIBUJO */
+    .draw-banner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1200;
+      background: var(--header-bg); color: #fff; padding: 9px 14px; border-radius: 16px;
+      display: none; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px;
+      font-size: 0.8rem; font-weight: 700; max-width: 95%;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35); border: 2px solid var(--accent);
+    }
+    .draw-banner.open { display: flex; }
+    .draw-banner button {
+      border: none; padding: 5px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-draw-sub { background: #334155; color: #f8fafc; border: 1px solid #475569 !important; }
+    .btn-draw-branch { background: #0f766e; color: #fff; }
+    .btn-draw-done { background: var(--accent); color: #fff; }
+
+    .drag-vertex-icon {
+      width: 14px; height: 14px; background: #fff; border: 3px solid var(--accent);
+      border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.4); cursor: grab;
+    }
+    .drag-vertex-icon:active { cursor: grabbing; background: #fda4af; }
+
+    /* ÁRBOL DE REGIONES DERECHA */
+    .region-item { border-bottom: 1px solid #e2e8f0; }
+    .region-btn {
+      width: 100%; background: none; border: none; padding: 8px 4px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.88rem; font-weight: 700; color: var(--ink); cursor: pointer;
+    }
+    .region-btn:hover { color: var(--accent); }
+    .pref-tree {
+      display: none; padding: 2px 0 8px 12px; border-left: 2px solid #cbd5e1; margin-left: 6px;
+      flex-direction: column; gap: 4px;
+    }
+    .pref-tree.open { display: flex; }
+    .pref-link {
+      background: none; border: none; text-align: left; padding: 4px 8px; border-radius: 5px;
+      font-size: 0.82rem; color: #334155; cursor: pointer; display: flex; justify-content: space-between;
+    }
+    .pref-link:hover { background: var(--chip-bg); }
+    .pref-link.active { background: var(--accent); color: #fff; font-weight: 700; }
+
+    .sort-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .sort-btn {
+      padding: 6px 6px; border-radius: 7px; border: 1px solid var(--border); background: #fff;
+      font-size: 0.76rem; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center;
+    }
+    .sort-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+
+    /* TARJETAS RECIENTES */
+    .recent-card {
+      display: flex; gap: 9px; padding: 9px; background: #fff; border: 1px solid var(--border);
+      border-radius: 9px; cursor: pointer; transition: border-color 0.15s, transform 0.1s;
+    }
+    .recent-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .recent-thumb {
+      width: 52px; height: 52px; border-radius: 7px; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .recent-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .recent-info { min-width: 0; flex: 1; }
+    .recent-author { font-size: 0.7rem; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
+    .recent-info h4 { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+    .recent-info .anime-tag-line {
+      display: inline-block; font-size: 0.68rem; font-weight: 800; color: var(--accent-dark);
+      background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; margin-bottom: 3px;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .recent-info .loc { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .recent-info .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .mini-tag { font-size: 0.68rem; background: var(--chip-bg); padding: 2px 6px; border-radius: 4px; }
+
+    /* POPUP EN EL MAPA */
+    .leaflet-popup-content-wrapper { border-radius: 12px; background: #ffffff; color: var(--ink); box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+    .pop-card { min-width: 245px; max-width: 285px; }
+    .pop-author {
+      font-size: 0.72rem; color: var(--muted); font-weight: 700;
+      margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap;
+    }
+    .pop-sns-row { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+    .pop-sns-link {
+      font-size: 0.7rem; font-weight: 700; text-decoration: none;
+      padding: 2px 7px; border-radius: 999px; background: var(--chip-bg); color: #334155; border: 1px solid var(--border);
+    }
+    .pop-sns-link:hover { border-color: var(--accent); color: var(--accent); }
+    .pop-photo {
+      width: 100%; height: 135px; object-fit: cover; border-radius: 8px;
+      margin-bottom: 7px; border: 1px solid var(--border); display: block;
+    }
+    .pop-card h3 { font-size: 0.98rem; margin-bottom: 3px; }
+    .pop-anime-badge {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; color: #fff;
+      background: var(--accent); padding: 2px 8px; border-radius: 5px; margin-bottom: 5px;
+    }
+    .pop-sub { font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; }
+    .pop-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 7px; }
+    .pop-badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #ccfbf1; color: var(--green); font-weight: 700; }
+    .pop-badge.gold { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .pop-desc { font-size: 0.84rem; line-height: 1.5; margin-bottom: 9px; color: #334155; }
+    .pop-actions { display: flex; flex-direction: column; gap: 5px; }
+    .pop-like-btn {
+      width: 100%; background: #fff; border: 1px solid #fda4af; color: var(--accent-dark);
+      padding: 7px 8px; border-radius: 7px; font-size: 0.8rem; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .pop-like-btn.liked { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pop-gmap {
+      display: block; text-align: center; background: #fff; border: 1px solid var(--border);
+      padding: 6px 8px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; color: var(--ink); text-decoration: none;
+    }
+    .pop-row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .pop-x-btn {
+      background: #14171a; color: #fff; border: none; padding: 6px 6px; border-radius: 7px;
+      font-size: 0.75rem; font-weight: 700; text-align: center; text-decoration: none;
+    }
+    .pop-rep-btn {
+      background: #f8fafc; color: var(--muted); border: 1px solid var(--border); padding: 6px 6px;
+      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .pop-owner-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 2px; }
+    .pop-edit-btn {
+      background: #ccfbf1; color: var(--green); border: 1px solid #99f6e4; padding: 6px 6px;
+      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .pop-del-btn {
+      background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; padding: 6px 6px;
+      border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* MY ACCOUNT */
+    .account-card-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px;
+    }
+    .optin-label {
+      display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; line-height: 1.4;
+    }
+    .optin-label input { width: 17px; height: 17px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+    .progress-bar-bg {
+      width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0 8px;
+    }
+    .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s; }
+    .pref-rank-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0; border-bottom: 1px dashed #cbd5e1; font-size: 0.8rem;
+    }
+    .pref-rank-row:last-child { border-bottom: none; }
+
+    .my-posts-box { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .my-posts-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+    .my-post-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      cursor: pointer; font-size: 0.82rem;
+    }
+    .my-post-item:hover { border-color: var(--accent); background: #fff1f2; }
+
+    @media (min-width: 961px) {
+      #useGpsBtn { display: none !important; }
+      .pin-btn-grid { grid-template-columns: 1fr !important; }
+    }
+
+    /* MÓVIL */
+    .mobile-tabs { display: none; background: var(--header-bg); border-top: 1px solid #334066; }
+    .mobile-tabs button { flex: 1; background: none; border: none; color: #cbd5e1; padding: 12px 6px; font-size: 0.88rem; font-weight: 700; }
+    .mobile-tabs button.active { background: var(--accent); color: #fff; }
+    @media (max-width: 960px) {
+      header { flex-wrap: wrap; padding: 8px 10px; gap: 8px; }
+      .brand-wrap { flex: 1; min-width: 0; gap: 7px; }
+      .hanko-logo { width: 30px; height: 30px; font-size: 1.05rem; }
+      .brand-text h1 { font-size: 0.98rem; }
+      .brand-text p, .brand-en, .btn-info { display: none; }
+      .header-btns { gap: 5px; }
+      .btn-auth { padding: 6px 8px; font-size: 0.78rem; }
+      .btn-post { padding: 6px 10px; font-size: 0.82rem; }
+      .header-search { order: 3; flex: 0 0 100%; max-width: 100%; }
+      .header-search input { padding: 8px 12px 8px 34px; font-size: 0.9rem; }
+      .ranking-bar { font-size: 0.8rem; padding: 6px 10px; }
+      .btn-badges { font-size: 0.75rem; padding: 3px 9px; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { display: none; position: absolute; inset: 0; z-index: 900; padding: 14px; }
+      .sidebar.mobile-open { display: flex; }
+      .mobile-tabs { display: flex; }
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 2000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border-radius: 14px; max-width: 470px; width: 100%;
+      padding: 18px; box-shadow: 0 14px 34px rgba(0,0,0,0.28); max-height: 90dvh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.08rem; margin-bottom: 10px; color: var(--accent); }
+    .modal p { font-size: 0.86rem; line-height: 1.55; margin-bottom: 10px; }
+    .help-img { width: 100%; border-radius: 9px; margin-bottom: 10px; max-height: 220px; object-fit: cover; display: none; border: 1px solid var(--border); }
+    .help-rule { font-size: 0.78rem; background: #fff1f2; padding: 8px 10px; border-radius: 8px; color: #881337; border-left: 3px solid var(--accent); }
+    .badge-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin: 8px 0; }
+    .badge-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff;
+    }
+    .shape-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .shape-btn {
+      padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .shape-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+    .pin-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .check-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+    .check-row label { display: flex; align-items: center; justify-content: flex-start; gap: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+    .check-row input { width: auto; }
+    .photo-preview {
+      width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px;
+      margin-top: 6px; border: 1px solid var(--border); display: none;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .auth-tab {
+      padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-magic {
+      width: 100%; background: var(--green); color: #fff; border: none; padding: 9px;
+      border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn-magic:hover { background: #115e59; }
+    .link-btn {
+      background: none; border: none; color: var(--accent); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; text-decoration: underline; padding: 0; margin-top: 4px; display: inline-block;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .btn-sec { background: #f1f5f9; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .toast {
+      position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+      background: var(--header-bg); color: #fff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.82rem; z-index: 2500; box-shadow: 0 4px 12px rgba(0,0,0,0.25); display: none;
+    }
+
+    /* WELCOME MODAL */
+    .welcome-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 3000;
+    }
+    .welcome-backdrop.open { display: flex; }
+    .welcome-card {
+      background: var(--panel); border-radius: 18px; max-width: 440px; width: 100%;
+      padding: 24px 22px 20px; text-align: center; border: 2px solid var(--accent);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .welcome-logo {
+      width: 52px; height: 52px; margin: 0 auto 10px;
+      border: 2.5px solid #fb7185; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.7rem;
+    }
+    .welcome-card h2 { font-size: 1.25rem; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .welcome-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+    .welcome-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: #f1f5f9; padding: 12px 8px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .welcome-step { font-size: 0.76rem; font-weight: 700; color: #334155; line-height: 1.35; }
+    .welcome-step span { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+    .welcome-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 0.98rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+    }
+    .welcome-chk {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 12px; font-size: 0.78rem; color: var(--muted); cursor: pointer;
+    }
+    .rank-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 12px; }
+    .rank-tab-btn {
+      padding: 8px 6px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .rank-tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <div class="hanko-logo">聖</div>
+      <div class="brand-text">
+        <h1>聖地Spot<span class="brand-en"> / AnimeSpot</span> <span class="beta-badge">BETA</span></h1>
+        <p>アニメ聖地巡礼・舞台探訪Wikiマップ</p>
+      </div>
+    </div>
+    <div class="header-search">
+      <span>🔍</span>
+      <input type="search" id="searchInput" name="anime_map_filter_none" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" data-lpignore="true" data-form-type="other" placeholder="作品名・聖地名・市町村から探す" />
+    </div>
+    <div class="header-btns">
+      <button type="button" class="btn-info" id="openInfoBtn">ℹ️ 規約・連絡</button>
+      <button type="button" class="btn-auth" id="openAuthBtn">👤 ログイン</button>
+      <button class="btn-post" id="openAddBtn">+ 聖地投稿</button>
+    </div>
+  </header>
+
+  <!-- FRANJA COMPACTA TOP 3 MENSUAL -->
+  <div class="ranking-bar">
+    <div class="ranking-items" id="miniRankingItems">
+      <span class="rank-title">👑 今月の巡礼王 TOP3：</span>
+      <span class="rank-chip">集計中...</span>
+    </div>
+    <button type="button" class="btn-badges" id="openBadgesBtn">🏅 ランキング一覧</button>
+  </div>
+
+  <div class="workspace">
+    <!-- BARRA IZQUIERDA -->
+    <aside class="sidebar sidebar-left" id="leftSidebar">
+      <div class="popular-anime-box">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--ink);">🎬 作品名でクイック検索</div>
+        <div class="popular-anime-pills" id="popularAnimePills">
+          <button type="button" class="anime-pill" data-q="ぼっち・ざ・ろっく">ぼっち・ざ・ろっく！</button>
+          <button type="button" class="anime-pill" data-q="君の名は">君の名は。</button>
+          <button type="button" class="anime-pill" data-q="スラムダンク">スラムダンク</button>
+          <button type="button" class="anime-pill" data-q="ゆるキャン">ゆるキャン△</button>
+          <button type="button" class="anime-pill" data-q="ラブライブ">ラブライブ！</button>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <span>☑️ カテゴリー</span>
+        <button type="button" id="toggleAllCatsBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全選択 / 解除</button>
+      </div>
+      <div id="categoryTree"></div>
+
+      <div>
+        <div class="sec-head"><span>絞り込み条件</span></div>
+        <div class="quick-grid">
+          <div class="pill-toggle" data-flag="rain_ok">📷 同じ構図OK</div>
+          <div class="pill-toggle" data-flag="verified">🔇 住宅街・静かに</div>
+          <div class="pill-toggle" data-flag="near_station">🚃 駅徒歩圏内</div>
+          <div class="pill-toggle" data-flag="parking">🗾 海外人気</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAPA CENTRAL -->
+    <main id="map">
+      <div class="draw-banner" id="drawBanner">
+        <span id="drawStatusText">🗺️ 1本目を描画中 (0点)</span>
+        <button type="button" class="btn-draw-sub" id="undoPointBtn">↩️ 1点戻す</button>
+        <button type="button" class="btn-draw-branch" id="newLineBranchBtn">➕ 次のラインを追加</button>
+        <button type="button" class="btn-draw-done" id="finishDrawBtn">完了してフォームへ</button>
+      </div>
+    </main>
+
+    <!-- BARRA DERECHA -->
+    <aside class="sidebar sidebar-right" id="rightSidebar">
+      <div>
+        <div class="sec-head">
+          <span>🗾 地域から探す</span>
+          <button type="button" id="allJapanBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全国表示</button>
+        </div>
+        <div id="regionTree"></div>
+      </div>
+      <div>
+        <div class="sec-head">
+          <span id="listSectionTitle">📡 新着の聖地</span>
+          <span id="visibleCount" style="font-size:0.8rem; color:var(--accent);">0件</span>
+        </div>
+        <div class="sort-bar">
+          <button type="button" class="sort-btn active" id="sortRecentBtn">🕒 新着順</button>
+          <button type="button" class="sort-btn" id="sortLikesBtn">❤️ いいね順</button>
+        </div>
+        <div id="recentList" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="mobile-tabs">
+    <button id="tabMap" class="active">🗺️ マップ</button>
+    <button id="tabFilters">☑️ カテゴリー</button>
+    <button id="tabList">🗾 地域・一覧</button>
+  </nav>
+
+  <div class="toast" id="toast">Supabase接続中...</div>
+
+  <!-- MODAL EXPLICACIÓN (?) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <h2 id="helpTitle">カテゴリー解説</h2>
+      <img id="helpImg" class="help-img" src="" alt="解説イメージ" />
+      <p id="helpDesc"></p>
+      <div class="help-rule">
+        📌 <strong>聖地巡礼のマナー：</strong>学校や住宅街など生活の場がモデルになっている場所も多くあります。私有地への立入禁止・騒音・無断撮影に気をつけて楽しく巡礼しましょう。
+      </div>
+      <div class="modal-actions">
+        <button class="btn-post" id="closeHelpBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RANKING -->
+  <div class="modal-backdrop" id="badgesModal">
+    <div class="modal">
+      <h2>🏅 今月のランキング・マスター</h2>
+      <div class="rank-tabs">
+        <button type="button" class="rank-tab-btn active" id="tabMonthlyRank">🏆 今月のランキング</button>
+        <button type="button" class="rank-tab-btn" id="tabPrefMaster">🏯 都道府県マスター</button>
+      </div>
+      <div id="panelMonthlyRank">
+        <div id="fullMonthlyRankBox" style="margin-bottom:10px;"></div>
+      </div>
+      <div id="panelPrefMaster" style="display:none;">
+        <h3 style="font-size:0.9rem; margin-bottom:6px;">🏯 都道府県マスター（累計・最多投稿）</h3>
+        <div id="prefMastersBox" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:0.78rem;"></div>
+      </div>
+      <p style="font-size:0.75rem; color:var(--muted);">※ ランキング参加は任意です。マイアカウントからいつでも ON / OFF できます。</p>
+      <div class="modal-actions">
+        <button class="btn-post" onclick="document.getElementById('badgesModal').classList.remove('open')">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COMPARTIR EN X DESPUÉS DE PUBLICAR -->
+  <div class="modal-backdrop" id="shareAfterPostModal">
+    <div class="modal" style="text-align:center;">
+      <h2>🎉 投稿が完了しました！</h2>
+      <p id="shareAfterPostText" style="font-size:0.88rem;"></p>
+      <a id="shareAfterPostLink" href="#" target="_blank" rel="noopener" style="display:block; background:#14171a; color:#fff; padding:12px; border-radius:10px; font-weight:800; text-decoration:none; margin:12px 0; font-size:0.92rem;">𝕏 でこの聖地をシェアする</a>
+      <button type="button" class="btn-sec" style="width:100%;" onclick="document.getElementById('shareAfterPostModal').classList.remove('open')">閉じる</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN / REGISTRO / MY ACCOUNT -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div id="authLoggedOutBox">
+        <h2 id="authModalTitle">👤 ログイン / 新規登録</h2>
+        <p style="font-size:0.8rem; color:var(--muted);">マップ閲覧は登録不要です。投稿・いいねにはログインが必要です。</p>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabLoginMode">ログイン</button>
+          <button type="button" class="auth-tab" id="tabSignupMode">新規登録（無料）</button>
+        </div>
+        <div class="field" id="signupNickField" style="display:none;">
+          <label>ニックネーム（投稿に表示される名前）</label>
+          <input type="text" id="authNickname" placeholder="例：takumi_anime" maxlength="20" />
+        </div>
+        <div class="field">
+          <label>メールアドレス</label>
+          <input type="email" id="authEmail" placeholder="example@email.com" />
+        </div>
+        <button type="button" class="btn-magic" id="sendMagicLinkBtn">✨ ワンタイムリンクをメールで送る（パスワード不要）</button>
+        <hr style="border:none; border-top:1px dashed var(--border); margin:12px 0;" />
+        <div class="field">
+          <label>パスワード（従来ログイン用・6文字以上）</label>
+          <input type="password" id="authPassword" placeholder="6文字以上のパスワード" />
+          <button type="button" class="link-btn" id="forgotPwBtn">パスワードをお忘れですか？</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-sec" id="closeAuthBtn">閉じる</button>
+          <button type="button" class="btn-post" id="submitAuthBtn">パスワードでログイン</button>
+        </div>
+      </div>
+
+      <div id="authLoggedInBox" style="display:none;">
+        <h2>👤 マイアカウント</h2>
+        <p id="userEmailDisplay" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></p>
+
+        <div class="field">
+          <label>ニックネーム（各投稿に表示されます）</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="editNicknameInput" placeholder="ニックネームを入力" maxlength="20" />
+            <button type="button" class="btn-post" id="saveProfileBtn" style="padding:7px 14px;">保存</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label>𝕏 (Twitter) ID（任意）</label>
+            <input type="text" id="editXHandle" placeholder="@なしでOK" maxlength="40" />
+          </div>
+          <div class="field">
+            <label>Instagram ID（任意）</label>
+            <input type="text" id="editInstaHandle" placeholder="@なしでOK" maxlength="40" />
+          </div>
+        </div>
+
+        <div class="account-card-box">
+          <label class="optin-label">
+            <input type="checkbox" id="rankOptInCheckbox" checked />
+            <span>ランキング・巡礼王TOP3に参加する<br><small style="font-weight:400; color:var(--muted);">※ のんびり記録だけしたい方はOFFにできます。</small></span>
+          </label>
+        </div>
+
+        <div class="account-card-box">
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">🏆 過去の成績（月間）</div>
+          <div id="myMonthlyHistoryBox" style="font-size:0.8rem; color:#334155;"></div>
+        </div>
+
+        <div class="account-card-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:800;">
+            <span>🗾 都道府県ランキング（累計）</span>
+            <span id="prefConquestText" style="color:var(--accent);">0 / 47</span>
+          </div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="prefConquestBar" style="width:0%;"></div></div>
+          <div id="myPrefRanksBox" style="max-height:140px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="my-posts-box">
+          <div class="sec-head" style="border-bottom:none; padding-bottom:2px;">
+            <span>📍 あなたの投稿一覧</span>
+            <span id="myPostsCount" style="font-size:0.78rem; color:var(--accent);">0件</span>
+          </div>
+          <div id="myPostsList" class="my-posts-list"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-sec" id="closeAuthBtn2">閉じる</button>
+          <button type="button" class="btn-post" style="background:#be123c;" id="logoutBtn">ログアウト</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR / EDITAR SPOT -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h2 id="addModalTitle">+ 新しい聖地を投稿</h2>
+      <div class="field">
+        <label>聖地名・スポット名</label>
+        <input type="text" id="spotTitle" placeholder="例：須賀神社 階段 / 鎌倉高校前踏切" />
+      </div>
+      <div class="field">
+        <label>🎬 作品名（話数・カット番号などもOK）</label>
+        <input type="text" id="spotAnime" placeholder="例：ぼっち・ざ・ろっく！ 第4話 / 君の名は。" maxlength="60" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="field">
+          <label>カテゴリー</label>
+          <select id="spotCat"></select>
+        </div>
+        <div class="field">
+          <label>サブカテゴリー</label>
+          <select id="spotSubCat"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>都道府県</label>
+        <select id="spotPref"></select>
+      </div>
+      <div class="field">
+        <label>📷 写真を追加（任意・自動で軽量化されます）</label>
+        <input type="file" id="spotPhotoFile" accept="image/*" />
+        <img id="spotPhotoPreview" class="photo-preview" alt="プレビュー" />
+      </div>
+      <div class="field">
+        <label>表示タイプ（ピン・巡礼ルート・エリア）</label>
+        <div class="shape-selector">
+          <button type="button" class="shape-btn active" data-shape="pin">📍 ピン（1地点）</button>
+          <button type="button" class="shape-btn" data-shape="line">〰️ 巡礼ルート</button>
+          <button type="button" class="shape-btn" data-shape="zone">⬠ 聖地エリア</button>
+        </div>
+      </div>
+      <div class="field" id="pinCoordsBox">
+        <label>緯度・経度 (Googleマップからコピー / マップで選択)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" step="any" min="20" max="46" id="spotLat" placeholder="緯度 (例: 35.6619)" />
+          <input type="number" step="any" min="122" max="154" id="spotLng" placeholder="経度 (例: 139.6665)" />
+        </div>
+        <div class="pin-btn-grid">
+          <button type="button" class="btn-sec" id="useGpsBtn" style="width:100%;">📍 現在地を自動入力</button>
+          <button type="button" class="btn-sec" id="pickPinMapBtn" style="width:100%; border-color:var(--accent); color:var(--accent-dark);">🗺️ マップでピンを置く</button>
+        </div>
+      </div>
+      <div class="field" id="polyCoordsBox" style="display:none;">
+        <label>連続座標（複数ラインは --- で自動区切り）</label>
+        <textarea id="polyCoordsInput" rows="4" placeholder="下のボタンを押してマップをクリックすると自動入力されます"></textarea>
+        <button type="button" class="btn-sec" id="startMapDrawBtn" style="margin-top:6px; width:100%;">🗺️ マップでルート・エリアを描く（ドラッグ調整可）</button>
+      </div>
+      <div class="field">
+        <label>特徴・条件</label>
+        <div class="check-row">
+          <label><input type="checkbox" id="chkRain" /> 📷 同じ構図OK</label>
+          <label><input type="checkbox" id="chkVer" /> 🔇 住宅街・静かに</label>
+          <label><input type="checkbox" id="chkSta" /> 🚃 駅徒歩圏内</label>
+          <label><input type="checkbox" id="chkPark" /> 🗾 海外人気</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>解説・撮影ポイント・マナーメモ</label>
+        <textarea id="spotDesc" rows="3" placeholder="第4話の階段カット。夕方〜逆光になりやすいので午前中がおすすめ等"></textarea>
+      </div>
+      <div class="field">
+        <label>GoogleマップURL（任意・空欄ならスポット名で検索）</label>
+        <input type="url" id="spotGmapUrl" placeholder="https://maps.app.goo.gl/... または Googleマップの共有リンク" />
+      </div>
+      <div class="field">
+        <label>紹介ポスト・Xリンク（任意）</label>
+        <input type="url" id="spotXPostUrl" placeholder="https://x.com/... （比較写真や紹介ポストURL）" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="closeAddBtn">キャンセル</button>
+        <button class="btn-post" id="saveSpotBtn">投稿を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REPORTE -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <h2>⚠️ 情報修正・報告</h2>
+      <p id="reportTargetName" style="font-weight:700; color:var(--ink);"></p>
+      <div class="field">
+        <label>報告内容</label>
+        <select id="reportReason">
+          <option value="閉店・撤去・風景が変わった">閉店・撤去・風景が変わった</option>
+          <option value="立入禁止・撮影禁止になった">立入禁止・撮影禁止になった</option>
+          <option value="位置・座標の修正希望">位置・座標の修正希望</option>
+          <option value="作品名・話数の修正希望">作品名・話数の修正希望</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>詳細メモ</label>
+        <textarea id="reportNote" rows="3" placeholder="現地の状況をお知らせください"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sec" onclick="document.getElementById('reportModal').classList.remove('open')">キャンセル</button>
+        <button class="btn-post" id="submitReportBtn">報告を送る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INFO / TÉRMINOS -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal">
+      <h2>ℹ️ 聖地Spot [BETA] について・規約</h2>
+      <p>アニメの舞台となった駅・踏切・学校・カフェ・神社・街並みをみんなで共有する聖地巡礼Wikiマップです。</p>
+      <div class="account-card-box" style="font-size:0.78rem; line-height:1.5; margin-bottom:10px;">
+        <strong>【利用規約・聖地巡礼マナー】</strong><br>
+        ・学校や住宅街など私有地への無断侵入・迷惑行為は絶対におやめください。<br>
+        ・ご自身で撮影された現実世界の写真・文章のみご投稿ください（アニメ本編のスクリーンショット等の無断転載はご遠慮ください）。<br>
+        ・掲載情報はユーザー投稿に基づきます。現地の状況・営業時間等は訪問前にご確認ください。<br>
+        <strong>【プライバシーポリシー】</strong><br>
+        ・登録されたメールアドレスはログイン認証および必要時のご連絡にのみ使用し、第三者へ公開・販売することはありません。
+      </div>
+      <div class="field">
+        <label>お問い合わせ・削除依頼・作品タグ追加のご要望</label>
+        <textarea id="contactMsg" rows="3" placeholder="ご要望やご連絡事項をご記入ください"></textarea>
+      </div>
+      <div class="field">
+        <input type="email" id="contactEmail" placeholder="返信先メールアドレス（任意）" />
+      </div>
+      <p style="font-size:0.74rem; color:var(--muted); text-align:center; margin-top:8px;">&copy; 2026 聖地Spot (AnimeSpot) Project. All Rights Reserved.</p>
+      <div class="modal-actions">
+        <button class="btn-sec" onclick="document.getElementById('infoModal').classList.remove('open')">閉じる</button>
+        <button class="btn-post" onclick="submitContact()">送信する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WELCOME MODAL -->
+  <div class="welcome-backdrop" id="welcomeModal">
+    <div class="welcome-card">
+      <div class="welcome-logo">聖</div>
+      <h2>聖地Spot <span class="beta-badge">BETA</span></h2>
+      <p class="welcome-sub">
+        アニメの舞台になった駅・踏切・神社・カフェ・街並みを、みんなで共有して巡礼できるWikiマップです。
+      </p>
+      <div class="welcome-steps">
+        <div class="welcome-step"><span>🎬</span>作品名・地図で<br>聖地を探す</div>
+        <div class="welcome-step"><span>📷</span>構図・ルートや<br>マナーを確認</div>
+        <div class="welcome-step"><span>📍</span>投稿・いいね！<br>で記録を残す</div>
+      </div>
+      <button type="button" class="welcome-btn" id="closeWelcomeBtn">🗺️ マップをはじめる</button>
+      <label class="welcome-chk">
+        <input type="checkbox" id="hideWelcomeForever" /> 次回から表示しない
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://zxibddjaiyqwhzohfomt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_I7Jn4LcYmlSlW8wyVmRrHg_Gf32bbnW';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ADMIN_EMAILS = new Set(['kanzay@hotmail.com']);
+
+    const CATEGORIES = [
+      {
+        id: 'station_rail', icon: '🚉', name: '駅・踏切・電車', color: '#2563eb',
+        help: 'アニメに登場する踏切、駅のホーム、駅舎、路線バスや路面電車の聖地です。',
+        subs: [
+          { id: 'crossing', icon: '🚧', name: '踏切・線路沿い', help: '名シーンやOP/EDに登場する踏切・線路沿いのカットです。' },
+          { id: 'station', icon: '🚉', name: '駅舎・ホーム', help: '待ち合わせや通学・旅立ちのシーンに登場する駅スポットです。' },
+          { id: 'transit', icon: '🚃', name: '車両・バス停・路線', help: 'ラッピング車両、特徴的なバス停、通学ルートなどです。' },
+          { id: 'rail_other', icon: '📍', name: 'その他', help: '上記以外の鉄道・交通関連の聖地です。' }
+        ]
+      },
+      {
+        id: 'school_bldg', icon: '🏫', name: '学校・建物', color: '#7c3aed',
+        help: '学校（外観・周辺）、図書館、橋、マンションや特徴的な実在建築のモデルです。',
+        subs: [
+          { id: 'school', icon: '🏫', name: '学校・通学路', help: 'キャラクターが通う学校のモデル（※敷地内立入禁止に注意）。' },
+          { id: 'public_bldg', icon: '🏛️', name: '図書館・ホール・施設', help: '図書館、公民館、ライブハウス、水族館などの施設です。' },
+          { id: 'bridge_tower', icon: '🌉', name: '橋・歩道橋・タワー', help: '象徴的な橋、歩道橋、ランドマークとなる塔・ビルです。' },
+          { id: 'bldg_other', icon: '📍', name: 'その他', help: '上記以外の建物・構造物の聖地です。' }
+        ]
+      },
+      {
+        id: 'cafe_food', icon: '☕', name: 'カフェ・飲食店', color: '#d97706',
+        help: '作中に登場するカフェ・喫茶店、ラーメン屋、居酒屋、パン屋などのグルメ聖地です。',
+        subs: [
+          { id: 'cafe', icon: '☕', name: 'カフェ・喫茶店', help: '作戦会議や休憩シーンに登場するカフェ・喫茶店です。' },
+          { id: 'ramen_diner', icon: '🍜', name: 'ラーメン・食堂・レストラン', help: '劇中飯のモデルになったラーメン店・定食屋・ファミレス等です。' },
+          { id: 'izakaya', icon: '🍺', name: '居酒屋・バー・甘味処', help: 'キャラクターが訪れた居酒屋、甘味処、和菓子店などです。' },
+          { id: 'bakery', icon: '🥐', name: 'パン・スイーツ・コンビニ', help: '名物のパン屋、ケーキ店、作中に登場する店舗です。' }
+        ]
+      },
+      {
+        id: 'shrine_park', icon: '⛩️', name: '神社・公園・階段', color: '#e11d48',
+        help: '神社・お寺、印象的な階段、公園、展望台、海辺など風景が美しい聖地です。',
+        subs: [
+          { id: 'shrine', icon: '⛩️', name: '神社・お寺・参道', help: '初詣や夏祭り、絵馬で有名な神社・お寺スポットです。' },
+          { id: 'stairs', icon: '🪜', name: '階段・坂道', help: 'ポスターや名シーンの構図で有名な階段・坂道です。' },
+          { id: 'park_view', icon: '🌳', name: '公園・展望台・夜景', help: 'ベンチのある公園、街を見渡せる展望台、夜景スポットです。' },
+          { id: 'sea_nature', icon: '🌊', name: '海辺・キャンプ場・自然', help: '海岸、堤防、湖、キャンプ場などの自然スポットです。' }
+        ]
+      },
+      {
+        id: 'town_area', icon: '🏘️', name: '街並み・エリア', color: '#0f766e',
+        help: '商店街、住宅街、駅前広場、街歩きルートなどエリア全体の聖地です。',
+        subs: [
+          { id: 'shopping_st', icon: '🛍️', name: '商店街・駅前広場', help: 'よく背景に映る商店街や駅前ロータリーです。' },
+          { id: 'residential', icon: '🏘️', name: '住宅街・路地裏', help: '静かな住宅街や裏路地（※早朝・深夜は特に静かに）。' },
+          { id: 'walk_route', icon: '🚶', name: '巡礼散歩ルート', help: 'ラインでつなぐおすすめの聖地巡礼モデルコースです。' }
+        ]
+      },
+      {
+        id: 'shop_collab', icon: '🎁', name: 'ショップ・コラボ展示', color: '#db2777',
+        help: 'アニメショップ、聖地案内所、コラボ自販機・パネル展示などのスポットです。',
+        subs: [
+          { id: 'anime_shop', icon: '🛒', name: 'アニメショップ・グッズ店', help: '限定グッズやサイン色紙が飾られているお店です。' },
+          { id: 'collab_info', icon: '🗺️', name: 'コラボ展示・案内所・パネル', help: '観光案内所の巡礼マップ、等身大パネル、マンホール等です。' },
+          { id: 'shop_other', icon: '📍', name: 'その他', help: '上記以外のショップ・コラボスポットです。' }
+        ]
+      }
+    ];
+
+    const REGIONS = [
+      { name: '北海道・東北', prefs: ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'] },
+      { name: '関東', prefs: ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県'] },
+      { name: '東海・甲信越', prefs: ['静岡県', '愛知県', '岐阜県', '三重県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県'] },
+      { name: '関西', prefs: ['兵庫県', '大阪府', '京都府', '奈良県', '滋賀県', '和歌山県'] },
+      { name: '中国・四国', prefs: ['鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県'] },
+      { name: '九州・沖縄', prefs: ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'] }
+    ];
+
+    const ANIME_CATS = new Set(CATEGORIES.map(c => c.id));
+    const SHAPE_PREFIX = '\n__SHAPE__:';
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function isAdminUser(user) {
+      return Boolean(user && user.email && ADMIN_EMAILS.has(user.email.toLowerCase()));
+    }
+
+    function normalizeLinesArray(rawPoints) {
+      if (!Array.isArray(rawPoints) || rawPoints.length === 0) return null;
+      if (Array.isArray(rawPoints[0]) && typeof rawPoints[0][0] === 'number') {
+        const clean = rawPoints.filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1]));
+        return clean.length > 0 ? [clean] : null;
+      }
+      const segs = rawPoints
+        .filter(seg => Array.isArray(seg))
+        .map(seg => seg.filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1])))
+        .filter(seg => seg.length > 0);
+      return segs.length > 0 ? segs : null;
+    }
+
+    function parseDescriptionAndShape(rawDesc) {
+      let text = String(rawDesc || '');
+      let gmapUrl = '';
+      let xPostUrl = '';
+      let animeTitle = '';
+
+      const animeMatch = text.match(/\n?__ANIME__:([^\n]+)/);
+      if (animeMatch) {
+        animeTitle = animeMatch[1].trim();
+        text = text.replace(animeMatch[0], '');
+      }
+      const gmapMatch = text.match(/\n?__GMAP__:(https?:\/\/[^\s]+)/i);
+      if (gmapMatch) {
+        gmapUrl = gmapMatch[1];
+        text = text.replace(gmapMatch[0], '');
+      }
+      const xMatch = text.match(/\n?__XPOST__:(https?:\/\/[^\s]+)/i);
+      if (xMatch) {
+        xPostUrl = xMatch[1];
+        text = text.replace(xMatch[0], '');
+      }
+
+      const idx = text.indexOf(SHAPE_PREFIX);
+      if (idx === -1) return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle };
+      const cleanDesc = text.slice(0, idx).trim();
+      try {
+        const parsed = JSON.parse(text.slice(idx + SHAPE_PREFIX.length));
+        const rawPts = parsed.lines || parsed.points;
+        return {
+          cleanDesc,
+          shapeType: parsed.type || 'pin',
+          lines: normalizeLinesArray(rawPts),
+          gmapUrl,
+          xPostUrl,
+          animeTitle
+        };
+      } catch {
+        return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle };
+      }
+    }
+
+    function normalizeSpot(s) {
+      let cat = s.category || 'station_rail';
+      let sub = s.subcategory || '';
+      if (!CATEGORIES.some(c => c.id === cat)) { cat = 'station_rail'; }
+      const foundCat = CATEGORIES.find(c => c.id === cat);
+      if (!sub || !foundCat.subs.some(x => x.id === sub)) {
+        sub = foundCat.subs[0].id;
+      }
+      const tags = Array.isArray(s.app_tags) ? s.app_tags : [];
+      const hasParking = Boolean(s.parking) || tags.includes('global_pop');
+      const { cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle } = parseDescriptionAndShape(s.description);
+      const lat = Number(s.lat);
+      const lng = Number(s.lng);
+      return { ...s, lat, lng, normCat: cat, normSub: sub, hasParking, cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle };
+    }
+
+    let currentUser = null;
+    let authMode = 'login';
+    let editingSpotId = null;
+    let editingExistingPhotoUrl = null;
+    let openAfterAuth = false;
+    let reportingSpotId = null;
+    let reportingSpotTitle = '';
+    let sortMode = 'recent';
+
+    let allSpots = [];
+    let spotLikesMap = {};
+    let userLikedSet = new Set();
+    let layerBySpotId = {};
+    let prefMasters = {};
+    let monthlyTop = [];
+
+    let checkedCats = new Set(CATEGORIES.map(c => c.id));
+    let checkedSubs = new Set(CATEGORIES.flatMap(c => c.subs.map(s => s.id)));
+    let expandedRegions = new Set();
+    let selectedPref = 'all';
+    let activeFlags = { rain_ok: false, verified: false, near_station: false, parking: false };
+    let currentShapeMode = 'pin';
+    let isDrawingOnMap = false;
+    let draftBranches = [[]];
+
+    const map = L.map('map').setView([35.6762, 139.6503], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+    const draftLayer = L.layerGroup().addTo(map);
+    L.DomEvent.disableClickPropagation(document.getElementById('drawBanner'));
+    L.DomEvent.disableScrollPropagation(document.getElementById('drawBanner'));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function openHelp(title, text, imgSrc) {
+      document.getElementById('helpTitle').textContent = title;
+      document.getElementById('helpDesc').textContent = text;
+      const img = document.getElementById('helpImg');
+      if (imgSrc) {
+        img.src = imgSrc;
+        img.style.display = 'block';
+        img.onerror = () => { img.style.display = 'none'; };
+      } else {
+        img.style.display = 'none';
+      }
+      document.getElementById('helpModal').classList.add('open');
+    }
+
+    function getUserDisplayName(user) {
+      if (!user) return 'ゲスト';
+      const nick = user.user_metadata?.nickname;
+      if (nick && nick.trim()) return nick.trim();
+      return user.email ? user.email.split('@')[0] : '巡礼者';
+    }
+
+    function getSpotAuthorName(s) {
+      if (currentUser && s.user_id && String(currentUser.id) === String(s.user_id)) {
+        return getUserDisplayName(currentUser);
+      }
+      if (s.author_name && s.author_name.trim() && s.author_name.trim() !== '探検家') {
+        return s.author_name.trim();
+      }
+      return '巡礼者';
+    }
+
+    function isUserOptedIn(user) {
+      if (!user) return true;
+      return user.user_metadata?.rank_opt_in !== false;
+    }
+
+    function getHiddenRankUsers() {
+      const set = new Set();
+      try {
+        const raw = localStorage.getItem('seichispot_optout_names');
+        if (raw) JSON.parse(raw).forEach(n => set.add(n));
+      } catch {}
+      return set;
+    }
+
+    function computeRankings() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const monthlyCounts = {};
+      const prefCounts = {};
+      const hiddenNames = getHiddenRankUsers();
+      if (currentUser && !isUserOptedIn(currentUser)) hiddenNames.add(getUserDisplayName(currentUser));
+
+      allSpots.forEach(s => {
+        const u = getSpotAuthorName(s);
+        if (hiddenNames.has(u)) return;
+        if ((s.created_at || '').startsWith(ym)) monthlyCounts[u] = (monthlyCounts[u] || 0) + 1;
+        if (s.prefecture) {
+          if (!prefCounts[s.prefecture]) prefCounts[s.prefecture] = {};
+          prefCounts[s.prefecture][u] = (prefCounts[s.prefecture][u] || 0) + 1;
+        }
+      });
+
+      monthlyTop = Object.entries(monthlyCounts).sort((a, b) => b[1] - a[1]);
+      prefMasters = {};
+      Object.entries(prefCounts).forEach(([pref, mapU]) => {
+        const sorted = Object.entries(mapU).sort((a, b) => b[1] - a[1]);
+        if (sorted.length > 0) prefMasters[pref] = { user: sorted[0][0], count: sorted[0][1] };
+      });
+
+      const bar = document.getElementById('miniRankingItems');
+      const medals = ['🥇', '🥈', '🥉'];
+      if (monthlyTop.length === 0) {
+        bar.innerHTML = `<span class="rank-title">👑 今月の巡礼王 TOP3：</span><span class="rank-chip" onclick="openBadgesModal()">今月の投稿はまだありません</span>`;
+      } else {
+        bar.innerHTML = `<span class="rank-title">👑 今月の巡礼王 TOP3：</span>` +
+          monthlyTop.slice(0, 3).map(([u, c], i) => `<span class="rank-chip" onclick="openBadgesModal()">${medals[i]} @${escapeHtml(u)} (${c}件)</span>`).join('');
+      }
+    }
+
+    window.openBadgesModal = () => {
+      const mBox = document.getElementById('fullMonthlyRankBox');
+      if (monthlyTop.length === 0) {
+        mBox.innerHTML = '<p style="font-size:0.84rem; color:var(--muted);">今月のランキングはまだありません。</p>';
+      } else {
+        mBox.innerHTML = '<table class="badge-table">' +
+          monthlyTop.slice(0, 20).map(([u, c], i) => `<tr><td style="width:52px; font-weight:800;">${i + 1}位</td><td><strong>@${escapeHtml(u)}</strong></td><td style="text-align:right;">${c}件</td></tr>`).join('') +
+          '</table>';
+      }
+      const pBox = document.getElementById('prefMastersBox');
+      const entries = Object.entries(prefMasters);
+      if (entries.length === 0) {
+        pBox.innerHTML = '<span style="color:var(--muted);">まだマスターはいません</span>';
+      } else {
+        pBox.innerHTML = entries.map(([pref, info]) => `<span class="pop-badge gold">🏯 ${escapeHtml(pref.replace(/[都府県]$/,''))}: @${escapeHtml(info.user)} (${info.count}件)</span>`).join('');
+      }
+      const tabMonthly = document.getElementById('tabMonthlyRank');
+      const tabPref = document.getElementById('tabPrefMaster');
+      const panelMonthly = document.getElementById('panelMonthlyRank');
+      const panelPref = document.getElementById('panelPrefMaster');
+      if (tabMonthly && tabPref) {
+        tabMonthly.classList.add('active');
+        tabPref.classList.remove('active');
+        panelMonthly.style.display = 'block';
+        panelPref.style.display = 'none';
+        tabMonthly.onclick = () => {
+          tabMonthly.classList.add('active'); tabPref.classList.remove('active');
+          panelMonthly.style.display = 'block'; panelPref.style.display = 'none';
+        };
+        tabPref.onclick = () => {
+          tabPref.classList.add('active'); tabMonthly.classList.remove('active');
+          panelPref.style.display = 'block'; panelMonthly.style.display = 'none';
+        };
+      }
+      document.getElementById('badgesModal').classList.add('open');
+    };
+
+    function renderMyAccountStats() {
+      if (!currentUser) return;
+      const myName = getUserDisplayName(currentUser);
+      const byMonthPosts = {}, byMonthLikes = {};
+      allSpots.forEach(s => {
+        if (!s.created_at) return;
+        const ym = s.created_at.slice(0, 7).replace('-', '/');
+        const u = getSpotAuthorName(s);
+        if (!byMonthPosts[ym]) byMonthPosts[ym] = {};
+        if (!byMonthLikes[ym]) byMonthLikes[ym] = {};
+        byMonthPosts[ym][u] = (byMonthPosts[ym][u] || 0) + 1;
+        byMonthLikes[ym][u] = (byMonthLikes[ym][u] || 0) + (spotLikesMap[String(s.id)] || 0);
+      });
+      const months = Object.keys(byMonthPosts).sort((a, b) => b.localeCompare(a));
+      const histBox = document.getElementById('myMonthlyHistoryBox');
+      const myMonths = months.filter(ym => byMonthPosts[ym][myName]);
+      if (myMonths.length === 0) {
+        histBox.innerHTML = '<span style="color:var(--muted);">まだ月間履歴がありません。</span>';
+      } else {
+        histBox.innerHTML = myMonths.slice(0, 6).map(ym => {
+          const pRank = Object.entries(byMonthPosts[ym]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === myName) + 1;
+          const pCnt = byMonthPosts[ym][myName] || 0;
+          const lRank = Object.entries(byMonthLikes[ym]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === myName) + 1;
+          const lCnt = byMonthLikes[ym][myName] || 0;
+          return `<div class="pref-rank-row"><strong>${ym}</strong><span>投稿 <strong>${pRank}位</strong> (${pCnt}件) ／ ❤️ <strong>${lRank}位</strong> (${lCnt})</span></div>`;
+        }).join('');
+      }
+
+      const prefMap = {}, myPrefs = new Set();
+      allSpots.forEach(s => {
+        if (!s.prefecture) return;
+        const u = getSpotAuthorName(s);
+        if (!prefMap[s.prefecture]) prefMap[s.prefecture] = {};
+        prefMap[s.prefecture][u] = (prefMap[s.prefecture][u] || 0) + 1;
+        if (s.user_id && String(s.user_id) === String(currentUser.id)) myPrefs.add(s.prefecture);
+      });
+      const conqueredCount = myPrefs.size;
+      document.getElementById('prefConquestText').textContent = `${conqueredCount} / 47 都道府県`;
+      document.getElementById('prefConquestBar').style.width = `${Math.min(100, (conqueredCount / 47) * 100)}%`;
+      const pRankBox = document.getElementById('myPrefRanksBox');
+      if (conqueredCount === 0) {
+        pRankBox.innerHTML = '<div style="font-size:0.78rem; color:var(--muted);">投稿すると都道府県ごとの順位が表示されます。</div>';
+      } else {
+        const rows = Array.from(myPrefs).map(pref => {
+          const sorted = Object.entries(prefMap[pref] || {}).sort((a, b) => b[1] - a[1]);
+          const rank = sorted.findIndex(x => x[0] === myName) + 1;
+          return { pref, rank, cnt: prefMap[pref][myName] || 0 };
+        }).sort((a, b) => a.rank - b.rank || b.cnt - a.cnt);
+        pRankBox.innerHTML = rows.map(r =>
+          `<div class="pref-rank-row"><span>${escapeHtml(r.pref)}</span><span><strong>${r.rank}位</strong>（${r.cnt}件）</span></div>`
+        ).join('');
+      }
+    }
+
+    function renderMyPostsInAccount() {
+      const box = document.getElementById('myPostsList');
+      const countEl = document.getElementById('myPostsCount');
+      if (!currentUser || !box) return;
+      const mine = allSpots.filter(s => s.user_id && String(s.user_id) === String(currentUser.id));
+      countEl.textContent = `${mine.length}件`;
+      if (mine.length === 0) {
+        box.innerHTML = '<div style="font-size:0.78rem; color:var(--muted); padding:8px 0;">まだ投稿がありません。「+ 聖地投稿」から最初の聖地を追加してみましょう！</div>';
+        return;
+      }
+      box.innerHTML = '';
+      mine.forEach(s => {
+        const likes = spotLikesMap[String(s.id)] || 0;
+        const row = document.createElement('div');
+        row.className = 'my-post-item';
+        row.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
+            <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.prefecture || '日本')} ・ ❤️ ${likes}</div>
+          </div>
+          <span style="font-size:0.74rem; color:var(--accent); font-weight:700;">地図へ →</span>
+        `;
+        row.onclick = () => { document.getElementById('authModal').classList.remove('open'); closeMobilePanels(); focusSpotOnMap(s); };
+        box.appendChild(row);
+      });
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('openAuthBtn');
+      const loggedOutBox = document.getElementById('authLoggedOutBox');
+      const loggedInBox = document.getElementById('authLoggedInBox');
+      if (currentUser) {
+        const dispName = getUserDisplayName(currentUser);
+        const adminBadge = isAdminUser(currentUser) ? ' [管理者]' : '';
+        btn.textContent = `👤 ${dispName}`;
+        btn.classList.add('logged-in');
+        loggedOutBox.style.display = 'none';
+        loggedInBox.style.display = 'block';
+        document.getElementById('userEmailDisplay').textContent = `メール：${currentUser.email}${adminBadge}`;
+        document.getElementById('editNicknameInput').value = dispName;
+        document.getElementById('editXHandle').value = currentUser.user_metadata?.x_handle || '';
+        document.getElementById('editInstaHandle').value = currentUser.user_metadata?.insta_handle || '';
+        document.getElementById('rankOptInCheckbox').checked = isUserOptedIn(currentUser);
+        renderMyAccountStats();
+        renderMyPostsInAccount();
+      } else {
+        btn.textContent = '👤 ログイン';
+        btn.classList.remove('logged-in');
+        loggedOutBox.style.display = 'block';
+        loggedInBox.style.display = 'none';
+      }
+      computeRankings();
+      renderSpots();
+    }
+
+    async function initAuth() {
+      try {
+        const { data } = await sb.auth.getSession();
+        currentUser = data?.session?.user || null;
+        await loadLikes();
+        updateAuthUI();
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          currentUser = session?.user || null;
+          await loadLikes();
+          updateAuthUI();
+        });
+      } catch (e) { console.warn('Auth init:', e); }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLoginMode').classList.toggle('active', mode === 'login');
+      document.getElementById('tabSignupMode').classList.toggle('active', mode === 'signup');
+      document.getElementById('signupNickField').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('submitAuthBtn').textContent = mode === 'login' ? 'パスワードでログイン' : '新規登録して始める';
+    }
+    document.getElementById('tabLoginMode').onclick = () => setAuthMode('login');
+    document.getElementById('tabSignupMode').onclick = () => setAuthMode('signup');
+    document.getElementById('openAuthBtn').onclick = () => {
+      openAfterAuth = false;
+      if (currentUser) { renderMyAccountStats(); renderMyPostsInAccount(); }
+      document.getElementById('authModal').classList.add('open');
+    };
+    document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.remove('open');
+    document.getElementById('closeAuthBtn2').onclick = () => document.getElementById('authModal').classList.remove('open');
+    document.getElementById('openBadgesBtn').onclick = openBadgesModal;
+
+    document.getElementById('sendMagicLinkBtn').onclick = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) return alert('メールアドレスを入力してください');
+      const btn = document.getElementById('sendMagicLinkBtn');
+      btn.disabled = true; btn.textContent = '送信中...';
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+      btn.disabled = false; btn.textContent = '✨ ワンタイムリンクをメールで送る（パスワード不要）';
+      if (error) alert('送信エラー: ' + error.message);
+      else alert('ログイン用リンクをメールに送信しました！メール内のリンクをタップしてログインしてください。');
+    };
+
+    document.getElementById('forgotPwBtn').onclick = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) return alert('先に上のメールアドレス欄へ入力してください。');
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      if (error) alert('エラー: ' + error.message);
+      else alert('パスワード再設定用のリンクをメールに送信しました。');
+    };
+
+    document.getElementById('submitAuthBtn').onclick = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const nickname = document.getElementById('authNickname').value.trim();
+      if (authMode === 'signup' && !nickname) return alert('ニックネームを入力してください');
+      if (!email) return alert('メールアドレスを入力してください');
+      if (password.length < 6) return alert('パスワードは6文字以上で入力してください');
+      const btn = document.getElementById('submitAuthBtn');
+      btn.disabled = true; btn.textContent = '処理中...';
+      const res = authMode === 'signup'
+        ? await sb.auth.signUp({ email, password, options: { data: { nickname, rank_opt_in: true } } })
+        : await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false; setAuthMode(authMode);
+      if (res.error) alert('エラー: ' + res.error.message);
+      else {
+        document.getElementById('authModal').classList.remove('open');
+        showToast(authMode === 'signup' ? '会員登録が完了しました！' : 'ログインしました！');
+        if (openAfterAuth) { openAfterAuth = false; resetAddForm(); document.getElementById('addModal').classList.add('open'); }
+      }
+    };
+
+    async function saveProfileSettings() {
+      if (!currentUser) return;
+      const newNick = document.getElementById('editNicknameInput').value.trim();
+      if (!newNick) return alert('ニックネームを入力してください');
+      const xHandle = document.getElementById('editXHandle').value.trim().replace(/^@/, '');
+      const instaHandle = document.getElementById('editInstaHandle').value.trim().replace(/^@/, '');
+      const optIn = document.getElementById('rankOptInCheckbox').checked;
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      const { data, error } = await sb.auth.updateUser({ data: { nickname: newNick, x_handle: xHandle, insta_handle: instaHandle, rank_opt_in: optIn } });
+      if (error) { btn.disabled = false; return alert('更新エラー: ' + error.message); }
+      currentUser = data.user;
+      await sb.from('spots').update({ author_name: newNick }).eq('user_id', currentUser.id);
+      btn.disabled = false; updateAuthUI(); await loadSpots(); showToast('プロフィールを保存しました！');
+    }
+    document.getElementById('saveProfileBtn').onclick = saveProfileSettings;
+    document.getElementById('rankOptInCheckbox').onchange = saveProfileSettings;
+    document.getElementById('logoutBtn').onclick = async () => {
+      await sb.auth.signOut(); document.getElementById('authModal').classList.remove('open'); showToast('ログアウトしました');
+    };
+
+    async function loadLikes() {
+      try {
+        const { data, error } = await sb.from('spot_likes').select('spot_id, user_id');
+        if (error) return;
+        const counts = {}, liked = new Set();
+        (data || []).forEach(row => {
+          const sid = String(row.spot_id);
+          counts[sid] = (counts[sid] || 0) + 1;
+          if (currentUser && String(row.user_id) === String(currentUser.id)) liked.add(sid);
+        });
+        spotLikesMap = counts; userLikedSet = liked;
+      } catch (e) { console.warn('loadLikes:', e); }
+    }
+
+    window.toggleLikeSpot = async (spotId) => {
+      if (!currentUser) {
+        openAfterAuth = false; setAuthMode('login'); document.getElementById('authModal').classList.add('open');
+        showToast('「いいね！」するにはログインしてください'); return;
+      }
+      const sid = String(spotId);
+      if (userLikedSet.has(sid)) {
+        const { error } = await sb.from('spot_likes').delete().eq('spot_id', sid).eq('user_id', currentUser.id);
+        if (error) return alert('エラー: ' + error.message);
+        userLikedSet.delete(sid); spotLikesMap[sid] = Math.max(0, (spotLikesMap[sid] || 1) - 1);
+      } else {
+        const { error } = await sb.from('spot_likes').insert([{ spot_id: sid, user_id: currentUser.id }]);
+        if (error) return alert('エラー: ' + error.message);
+        userLikedSet.add(sid); spotLikesMap[sid] = (spotLikesMap[sid] || 0) + 1; showToast('❤️ いいね！を送りました');
+      }
+      renderSpots();
+      const targetSpot = allSpots.find(x => String(x.id) === sid);
+      const layer = layerBySpotId[sid];
+      if (targetSpot && layer) { layer.setPopupContent(buildPopupHtml(targetSpot)); layer.openPopup(); }
+    };
+
+    function compressImage(file, maxWidth = 1100, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('圧縮失敗')), 'image/jpeg', quality);
+          };
+          img.onerror = reject; img.src = e.target.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadSpotPhoto(file) {
+      const compressedBlob = await compressImage(file);
+      const fileName = `anime_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from('spot-photos').upload(fileName, compressedBlob, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw error;
+      return sb.storage.from('spot-photos').getPublicUrl(fileName).data.publicUrl;
+    }
+
+    document.getElementById('spotPhotoFile').onchange = (e) => {
+      const file = e.target.files[0];
+      const prev = document.getElementById('spotPhotoPreview');
+      if (file) { prev.src = URL.createObjectURL(file); prev.style.display = 'block'; }
+      else prev.style.display = 'none';
+    };
+
+    function buildCategoryTree() {
+      const box = document.getElementById('categoryTree');
+      box.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const grp = document.createElement('div');
+        grp.className = 'cat-group';
+        const row = document.createElement('div');
+        row.className = 'cat-row';
+        row.innerHTML = `
+          <label class="cat-main-label">
+            <input type="checkbox" ${checkedCats.has(cat.id) ? 'checked' : ''} />
+            <span class="cat-icon">${cat.icon}</span>
+            <span>${cat.name}</span>
+          </label>
+          <button type="button" class="q-btn" title="解説">?</button>
+        `;
+        row.querySelector('input').onchange = (e) => {
+          if (e.target.checked) { checkedCats.add(cat.id); cat.subs.forEach(s => checkedSubs.add(s.id)); }
+          else { checkedCats.delete(cat.id); cat.subs.forEach(s => checkedSubs.delete(s.id)); }
+          buildCategoryTree(); renderSpots();
+        };
+        row.querySelector('.q-btn').onclick = (e) => { e.stopPropagation(); openHelp(`${cat.icon} ${cat.name}`, cat.help, cat.img); };
+        grp.appendChild(row);
+
+        const subList = document.createElement('div');
+        subList.className = 'subcat-list';
+        cat.subs.forEach(sub => {
+          const sRow = document.createElement('div');
+          sRow.className = 'subcat-row';
+          sRow.innerHTML = `
+            <label class="subcat-item">
+              <input type="checkbox" ${checkedSubs.has(sub.id) ? 'checked' : ''} />
+              <span>${sub.name}</span>
+            </label>
+            <button type="button" class="q-btn mini" title="解説">?</button>
+          `;
+          sRow.querySelector('input').onchange = (e) => {
+            if (e.target.checked) { checkedSubs.add(sub.id); checkedCats.add(cat.id); }
+            else {
+              checkedSubs.delete(sub.id);
+              if (!cat.subs.some(s => checkedSubs.has(s.id))) checkedCats.delete(cat.id);
+            }
+            buildCategoryTree(); renderSpots();
+          };
+          sRow.querySelector('.q-btn').onclick = (e) => { e.stopPropagation(); openHelp(`${cat.icon} ${sub.name}`, sub.help, sub.img); };
+          subList.appendChild(sRow);
+        });
+        grp.appendChild(subList);
+        box.appendChild(grp);
+      });
+    }
+
+    function buildRegionTree() {
+      const box = document.getElementById('regionTree');
+      box.innerHTML = '';
+      REGIONS.forEach((reg, idx) => {
+        const regCount = allSpots.filter(s => reg.prefs.includes(s.prefecture)).length;
+        const isOpen = expandedRegions.has(idx);
+        const div = document.createElement('div');
+        div.className = 'region-item';
+        div.innerHTML = `
+          <button type="button" class="region-btn">
+            <span>${reg.name} (${regCount})</span>
+            <span>${isOpen ? '▴' : '▾'}</span>
+          </button>
+          <div class="pref-tree ${isOpen ? 'open' : ''}"></div>
+        `;
+        const tree = div.querySelector('.pref-tree');
+        div.querySelector('.region-btn').onclick = () => {
+          if (expandedRegions.has(idx)) expandedRegions.delete(idx); else expandedRegions.add(idx);
+          buildRegionTree();
+        };
+        reg.prefs.forEach(p => {
+          const pCount = allSpots.filter(s => s.prefecture === p).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pref-link' + (selectedPref === p ? ' active' : '');
+          btn.innerHTML = `<span>${p}</span><span>${pCount > 0 ? pCount : ''}</span>`;
+          btn.onclick = () => { selectedPref = (selectedPref === p) ? 'all' : p; buildRegionTree(); renderSpots(); };
+          tree.appendChild(btn);
+        });
+        box.appendChild(div);
+      });
+    }
+
+    window.openReportModal = (id, title) => {
+      reportingSpotId = String(id || ''); reportingSpotTitle = String(title || '');
+      document.getElementById('reportTargetName').textContent = `対象聖地：${reportingSpotTitle}`;
+      document.getElementById('reportNote').value = '';
+      document.getElementById('reportModal').classList.add('open');
+    };
+
+    document.getElementById('submitReportBtn').onclick = async () => {
+      const reason = document.getElementById('reportReason').value;
+      const note = document.getElementById('reportNote').value.trim();
+      const btn = document.getElementById('submitReportBtn');
+      btn.disabled = true; btn.textContent = '送信中...';
+      const { error } = await sb.from('spot_reports').insert([{
+        spot_id: reportingSpotId, spot_title: reportingSpotTitle, reason, note,
+        reporter_id: currentUser ? currentUser.id : null,
+        reporter_email: currentUser ? currentUser.email : null
+      }]);
+      btn.disabled = false; btn.textContent = '報告を送る';
+      if (error) alert('送信エラー: ' + error.message);
+      else { document.getElementById('reportModal').classList.remove('open'); showToast('ご報告を保存しました。ありがとうございます！'); }
+    };
+
+    function submitContact() {
+      const msg = document.getElementById('contactMsg').value.trim();
+      if (!msg) return alert('メッセージを入力してください。');
+      alert('お問い合わせを受け付けました。ありがとうございます！');
+      document.getElementById('contactMsg').value = '';
+      document.getElementById('contactEmail').value = '';
+      document.getElementById('infoModal').classList.remove('open');
+    }
+
+    window.editSpotById = (id) => {
+      const s = allSpots.find(x => String(x.id) === String(id));
+      if (!s) return;
+      map.closePopup();
+      editingSpotId = s.id; editingExistingPhotoUrl = s.photo_url || null;
+      document.getElementById('addModalTitle').textContent = '✏️ 聖地情報を編集';
+      document.getElementById('spotTitle').value = s.title || '';
+      document.getElementById('spotAnime').value = s.animeTitle || '';
+      document.getElementById('spotCat').value = s.normCat;
+      updateSubCatSelect();
+      document.getElementById('spotSubCat').value = s.normSub;
+      document.getElementById('spotPref').value = s.prefecture || '';
+      setShapeMode(s.shapeType || 'pin');
+      if (s.shapeType === 'pin') {
+        document.getElementById('spotLat').value = s.lat;
+        document.getElementById('spotLng').value = s.lng;
+      } else if (s.lines) {
+        document.getElementById('polyCoordsInput').value = s.lines.map(b => b.map(p => `${p[0]}, ${p[1]}`).join('\n')).join('\n---\n');
+      }
+      document.getElementById('chkRain').checked = Boolean(s.rain_ok);
+      document.getElementById('chkVer').checked = Boolean(s.verified);
+      document.getElementById('chkSta').checked = Boolean(s.near_station);
+      document.getElementById('chkPark').checked = Boolean(s.hasParking);
+      document.getElementById('spotDesc').value = s.cleanDesc || '';
+      document.getElementById('spotGmapUrl').value = s.gmapUrl || '';
+      document.getElementById('spotXPostUrl').value = s.xPostUrl || '';
+      document.getElementById('spotPhotoFile').value = '';
+      const prev = document.getElementById('spotPhotoPreview');
+      if (editingExistingPhotoUrl) { prev.src = editingExistingPhotoUrl; prev.style.display = 'block'; }
+      else prev.style.display = 'none';
+      document.getElementById('addModal').classList.add('open');
+    };
+
+    window.deleteSpotById = async (id) => {
+      if (!confirm('この聖地を削除してもよろしいですか？')) return;
+      map.closePopup();
+      const { error } = await sb.from('spots').delete().eq('id', id);
+      if (error) alert('削除エラー: ' + error.message);
+      else { showToast('聖地を削除しました'); await loadSpots(); }
+    };
+
+    function buildPopupHtml(s) {
+      const catObj = CATEGORIES.find(c => c.id === s.normCat);
+      const catName = catObj ? catObj.name : s.normCat;
+      const lineCount = s.lines ? s.lines.length : 0;
+      const shapeBadge = s.shapeType === 'line'
+        ? `<span class="pop-badge" style="background:#ffe4e6;color:#be123c;">〰️ 巡礼ルート${lineCount > 1 ? ` (${lineCount}本)` : ''}</span>`
+        : (s.shapeType === 'zone' ? '<span class="pop-badge" style="background:#ffe4e6;color:#be123c;">⬠ 聖地エリア</span>' : '');
+
+      const badges = [
+        shapeBadge,
+        s.rain_ok ? '<span class="pop-badge">📷 同じ構図OK</span>' : '',
+        s.verified ? '<span class="pop-badge">🔇 住宅街・静かに</span>' : '',
+        s.near_station ? '<span class="pop-badge">🚃 駅徒歩圏内</span>' : '',
+        s.hasParking ? '<span class="pop-badge">🗾 海外人気</span>' : ''
+      ].join('');
+
+      const sid = String(s.id);
+      const likesCount = spotLikesMap[sid] || 0;
+      const isLiked = userLikedSet.has(sid);
+      const authorLabel = escapeHtml(getSpotAuthorName(s));
+
+      let snsHtml = '';
+      if (currentUser && s.user_id && String(currentUser.id) === String(s.user_id)) {
+        const xh = currentUser.user_metadata?.x_handle;
+        const ih = currentUser.user_metadata?.insta_handle;
+        if (xh || ih) {
+          snsHtml = '<div class="pop-sns-row">' +
+            (xh ? `<a class="pop-sns-link" href="https://x.com/${encodeURIComponent(xh)}" target="_blank" rel="noopener">𝕏 @${escapeHtml(xh)}</a>` : '') +
+            (ih ? `<a class="pop-sns-link" href="https://instagram.com/${encodeURIComponent(ih)}" target="_blank" rel="noopener">📷 @${escapeHtml(ih)}</a>` : '') +
+            '</div>';
+        }
+      }
+
+      const isOwner = currentUser && s.user_id && String(currentUser.id) === String(s.user_id);
+      const canModerate = isOwner || isAdminUser(currentUser);
+      const ownerControls = canModerate ? `
+        <div class="pop-owner-btns">
+          <button type="button" class="pop-edit-btn" onclick="editSpotById('${sid}')">✏️ 編集</button>
+          <button type="button" class="pop-del-btn" onclick="deleteSpotById('${sid}')">🗑️ 削除</button>
+        </div>
+      ` : '';
+
+      const fallbackGmapQuery = encodeURIComponent(`${s.title} ${s.prefecture || ''}`.trim());
+      const gmapUrl = s.gmapUrl ? s.gmapUrl : `https://www.google.com/maps/search/?api=1&query=${fallbackGmapQuery}`;
+      const xPostButtonHtml = s.xPostUrl
+        ? `<a href="${escapeHtml(s.xPostUrl)}" target="_blank" rel="noopener noreferrer"
+             style="display:block; text-align:center; padding:8px 10px; border-radius:8px;
+                    background:#f1f5f9; color:#111; font-weight:700; font-size:0.82rem;
+                    text-decoration:none; border:1px solid #cbd5e1;">
+             𝕏 投稿者の紹介ポストを見る
+           </a>` : '';
+
+      const prefTag = s.prefecture ? `#${s.prefecture.replace(/[都府県]$/, '')}` : '';
+      const animeHash = s.animeTitle ? ` #${s.animeTitle.split(/[\s ]/)[0]}` : '';
+      const shareText = encodeURIComponent(`【${s.title}】(${s.prefecture || '日本'}) を聖地Spotで発見！ #聖地巡礼 #聖地Spot${animeHash} ${prefTag}`);
+      const shareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
+      const photoHtml = s.photo_url ? `<img class="pop-photo" src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : '';
+      const animeBadgeHtml = s.animeTitle ? `<div class="pop-anime-badge">🎬 ${escapeHtml(s.animeTitle)}</div>` : '';
+
+      return `
+        <div class="pop-card">
+          <div class="pop-author">
+            <span>👤 ${authorLabel}</span>
+            <span>❤️ ${likesCount}</span>
+          </div>
+          ${snsHtml}
+          ${photoHtml}
+          <h3>${escapeHtml(s.title)}</h3>
+          ${animeBadgeHtml}
+          <div class="pop-sub">📍 ${escapeHtml(s.prefecture || '日本')} ・ ${escapeHtml(catName)}</div>
+          <div class="pop-badges">${badges}</div>
+          <div class="pop-desc">${escapeHtml(s.cleanDesc || '')}</div>
+          <div class="pop-actions">
+            <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
+              ${isLiked ? '❤️ いいね済み' : '🤍 いいね！'} (${likesCount})
+            </button>
+            <a class="pop-gmap" href="${gmapUrl}" target="_blank" rel="noopener">📍 Googleマップで開く</a>
+            ${xPostButtonHtml}
+            <div class="pop-row-btns">
+              <a class="pop-x-btn" href="${shareUrl}" target="_blank" rel="noopener">𝕏 シェア</a>
+              <button type="button" class="pop-rep-btn" onclick="openReportModal('${sid}', '${escapeHtml(s.title).replace(/'/g, "\\'")}')">⚠️ 情報修正</button>
+            </div>
+            ${ownerControls}
+          </div>
+        </div>
+      `;
+    }
+
+    function focusSpotOnMap(s) {
+      const layerObj = layerBySpotId[String(s.id)];
+      try {
+        if (layerObj && typeof layerObj.getBounds === 'function') {
+          const bounds = layerObj.getBounds();
+          if (bounds && bounds.isValid()) {
+            map.fitBounds(bounds, { maxZoom: 16, padding: [40, 40] });
+            layerObj.openPopup();
+            return;
+          }
+        }
+        if (isFinite(s.lat) && isFinite(s.lng)) { map.setView([s.lat, s.lng], 15); if (layerObj) layerObj.openPopup(); }
+      } catch {
+        if (isFinite(s.lat) && isFinite(s.lng)) { map.setView([s.lat, s.lng], 15); if (layerObj) layerObj.openPopup(); }
+      }
+    }
+
+    function renderSpots() {
+      markersLayer.clearLayers();
+      layerBySpotId = {};
+      const si = document.getElementById('searchInput');
+      if (si && (si.value.includes('@') || (currentUser && currentUser.email && si.value.trim().toLowerCase() === currentUser.email.toLowerCase()))) {
+        si.value = '';
+      }
+      const q = si ? si.value.trim().toLowerCase() : '';
+
+      const filtered = allSpots.filter(s => {
+        if (!checkedCats.has(s.normCat)) return false;
+        if (!checkedSubs.has(s.normSub)) return false;
+        if (selectedPref !== 'all' && s.prefecture !== selectedPref) return false;
+        if (activeFlags.rain_ok && !s.rain_ok) return false;
+        if (activeFlags.verified && !s.verified) return false;
+        if (activeFlags.near_station && !s.near_station) return false;
+        if (activeFlags.parking && !s.hasParking) return false;
+        if (q) {
+          const hay = `${s.title} ${s.animeTitle || ''} ${s.prefecture || ''} ${s.cleanDesc || ''} ${getSpotAuthorName(s)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sorted = [...filtered];
+      if (sortMode === 'likes') {
+        sorted.sort((a, b) => ((spotLikesMap[String(b.id)] || 0) - (spotLikesMap[String(a.id)] || 0)) || (new Date(b.created_at || 0) - new Date(a.created_at || 0)));
+      }
+
+      document.getElementById('visibleCount').textContent = `${sorted.length}件`;
+      const list = document.getElementById('recentList');
+      list.innerHTML = '';
+
+      sorted.forEach(s => {
+        const catObj = CATEGORIES.find(c => c.id === s.normCat) || CATEGORIES[0];
+        const subObj = catObj.subs.find(x => x.id === s.normSub);
+        const icon = (subObj && subObj.icon) ? subObj.icon : (catObj.icon || '📍');
+        const pinColor = catObj.color || '#e11d48';
+        const catName = catObj.name;
+        const lineCount = s.lines ? s.lines.length : 0;
+        const sid = String(s.id);
+        const likesCount = spotLikesMap[sid] || 0;
+        const authorLabel = escapeHtml(getSpotAuthorName(s));
+
+        const popupHtml = buildPopupHtml(s);
+        let layerObj = null;
+        try {
+          const divIcon = L.divIcon({
+            className: '',
+            html: `<div class="subcat-pin" style="border-color:${pinColor};">${icon}</div>`,
+            iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -16]
+          });
+          const validLines = (s.lines || []).filter(seg => Array.isArray(seg) && seg.length >= 2);
+          if (s.shapeType === 'line' && validLines.length > 0) {
+            layerObj = L.polyline(validLines, {
+              color: pinColor, weight: 6, opacity: 0.9, dashArray: '12, 12', className: 'animated-anime-line'
+            }).addTo(markersLayer).bindPopup(popupHtml);
+            L.marker(layerObj.getBounds().getCenter(), { icon: divIcon }).addTo(markersLayer).bindPopup(popupHtml);
+          } else if (s.shapeType === 'zone' && s.lines && s.lines[0] && s.lines[0].length >= 3) {
+            layerObj = L.polygon(s.lines[0], {
+              color: pinColor, weight: 3, fillColor: pinColor, fillOpacity: 0.22, dashArray: '12, 12', className: 'animated-anime-line'
+            }).addTo(markersLayer).bindPopup(popupHtml);
+            L.marker(layerObj.getBounds().getCenter(), { icon: divIcon }).addTo(markersLayer).bindPopup(popupHtml);
+          } else if (isFinite(s.lat) && isFinite(s.lng)) {
+            layerObj = L.marker([s.lat, s.lng], { icon: divIcon }).addTo(markersLayer).bindPopup(popupHtml);
+          }
+        } catch {
+          if (isFinite(s.lat) && isFinite(s.lng)) layerObj = L.marker([s.lat, s.lng]).addTo(markersLayer).bindPopup(popupHtml);
+        }
+        if (layerObj) layerBySpotId[sid] = layerObj;
+
+        const thumbHtml = s.photo_url ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : icon;
+        const animeLine = s.animeTitle ? `<div class="anime-tag-line">🎬 ${escapeHtml(s.animeTitle)}</div>` : '';
+        const card = document.createElement('div');
+        card.className = 'recent-card';
+        card.innerHTML = `
+          <div class="recent-thumb">${thumbHtml}</div>
+          <div class="recent-info">
+            <div class="recent-author"><span>👤 ${authorLabel}</span><span>❤️ ${likesCount}</span></div>
+            <h4>${escapeHtml(s.title)}</h4>
+            ${animeLine}
+            <div class="loc">${escapeHtml(s.prefecture || '日本')} ・ ${escapeHtml(catName)}</div>
+            <div class="tags">
+              ${s.shapeType === 'line' ? `<span class="mini-tag">〰️ ルート${lineCount > 1 ? `×${lineCount}` : ''}</span>` : ''}
+              ${s.shapeType === 'zone' ? '<span class="mini-tag">⬠ エリア</span>' : ''}
+              ${s.rain_ok ? '<span class="mini-tag">📷 構図OK</span>' : ''}
+              ${s.near_station ? '<span class="mini-tag">🚃 駅近</span>' : ''}
+              ${s.hasParking ? '<span class="mini-tag">🗾 海外人気</span>' : ''}
+            </div>
+          </div>
+        `;
+        card.onclick = () => { closeMobilePanels(); focusSpotOnMap(s); };
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById('sortRecentBtn').onclick = () => {
+      sortMode = 'recent';
+      document.getElementById('sortRecentBtn').classList.add('active');
+      document.getElementById('sortLikesBtn').classList.remove('active');
+      document.getElementById('listSectionTitle').textContent = '📡 新着の聖地';
+      renderSpots();
+    };
+    document.getElementById('sortLikesBtn').onclick = () => {
+      sortMode = 'likes';
+      document.getElementById('sortLikesBtn').classList.add('active');
+      document.getElementById('sortRecentBtn').classList.remove('active');
+      document.getElementById('listSectionTitle').textContent = '❤️ 人気の聖地';
+      renderSpots();
+    };
+
+    async function loadSpots() {
+      const { data, error } = await sb.from('spots').select('*').order('created_at', { ascending: false });
+      if (error) { showToast('エラー: ' + error.message); return; }
+      allSpots = (data || []).filter(s => {
+        const tags = Array.isArray(s.app_tags) ? s.app_tags : [];
+        return tags.includes('anime') || tags.includes('seichispot') || ANIME_CATS.has(s.category);
+      }).map(normalizeSpot);
+
+      await loadLikes();
+      computeRankings();
+      buildRegionTree();
+      renderSpots();
+      if (currentUser) { renderMyAccountStats(); renderMyPostsInAccount(); }
+      showToast(`聖地Spot 接続完了 (${allSpots.length}件)`);
+    }
+
+    function initAddFormSelects() {
+      document.getElementById('spotCat').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+      updateSubCatSelect();
+      const allPrefs = REGIONS.flatMap(r => r.prefs);
+      document.getElementById('spotPref').innerHTML = `<option value="">-- 都道府県を選択 --</option>` + allPrefs.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+    function updateSubCatSelect() {
+      const cat = CATEGORIES.find(c => c.id === document.getElementById('spotCat').value) || CATEGORIES[0];
+      document.getElementById('spotSubCat').innerHTML = cat.subs.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    }
+    function setShapeMode(mode) {
+      currentShapeMode = mode;
+      document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape === mode));
+      document.getElementById('pinCoordsBox').style.display = mode === 'pin' ? 'block' : 'none';
+      document.getElementById('polyCoordsBox').style.display = mode === 'pin' ? 'none' : 'block';
+    }
+    document.querySelectorAll('.shape-btn').forEach(btn => { btn.onclick = () => setShapeMode(btn.dataset.shape); });
+
+    function renderDraftLinesOnly() {
+      draftLayer.eachLayer(l => { if (!(l instanceof L.Marker)) draftLayer.removeLayer(l); });
+      if (currentShapeMode === 'line') {
+        draftBranches.forEach((branch, idx) => {
+          if (branch.length >= 2) {
+            const isCurrent = idx === draftBranches.length - 1;
+            L.polyline(branch, { color: isCurrent ? '#e11d48' : '#0f766e', weight: isCurrent ? 5 : 4, dashArray: isCurrent ? '6, 6' : null }).addTo(draftLayer);
+          }
+        });
+      } else if (currentShapeMode === 'zone' && draftBranches[0]?.length >= 3) {
+        L.polygon(draftBranches[0], { color: '#e11d48', weight: 2, fillColor: '#fda4af', fillOpacity: 0.3 }).addTo(draftLayer);
+      }
+    }
+
+    function updateDraftPreview() {
+      draftLayer.clearLayers();
+      const vertexIcon = L.divIcon({ className: 'drag-vertex-icon', iconSize: [14, 14], iconAnchor: [7, 7] });
+      if (currentShapeMode === 'pin') {
+        const pt = draftBranches[0]?.[0];
+        if (pt) {
+          const m = L.marker(pt, { draggable: true }).addTo(draftLayer);
+          m.on('drag', ev => {
+            const pos = ev.target.getLatLng();
+            draftBranches[0][0] = [Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6))];
+            document.getElementById('drawStatusText').textContent = `📍 ピン選択中 (${draftBranches[0][0][0]}, ${draftBranches[0][0][1]})`;
+          });
+          document.getElementById('drawStatusText').textContent = `📍 ピン選択中 (${pt[0]}, ${pt[1]})`;
+        } else {
+          document.getElementById('drawStatusText').textContent = '📍 マップをクリックしてピンを置いてください';
+        }
+        document.getElementById('undoPointBtn').style.display = 'none';
+        document.getElementById('newLineBranchBtn').style.display = 'none';
+        return;
+      }
+      document.getElementById('undoPointBtn').style.display = 'inline-block';
+      draftBranches.forEach((branch, bIdx) => {
+        branch.forEach((pt, pIdx) => {
+          const m = L.marker(pt, { draggable: true, icon: vertexIcon }).addTo(draftLayer);
+          m.on('drag', ev => {
+            const pos = ev.target.getLatLng();
+            draftBranches[bIdx][pIdx] = [Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6))];
+            renderDraftLinesOnly();
+          });
+        });
+      });
+      renderDraftLinesOnly();
+      const totalPts = draftBranches.reduce((sum, b) => sum + b.length, 0);
+      document.getElementById('newLineBranchBtn').style.display = currentShapeMode === 'zone' ? 'none' : 'inline-block';
+      document.getElementById('drawStatusText').textContent = currentShapeMode === 'zone'
+        ? `🗺️ エリア描画中 (${totalPts}点)` : `🗺️ ${draftBranches.length}本目を描画中 (計${totalPts}点)`;
+    }
+
+    function parsePolyTextareaToBranches() {
+      const raw = document.getElementById('polyCoordsInput').value.trim();
+      if (!raw) return [[]];
+      const branches = raw.split(/\n\s*\n|\n---+\n/).map(block => {
+        const pts = [];
+        block.split('\n').forEach(line => {
+          const parts = line.trim().split(/[,\s]+/).map(Number);
+          if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) pts.push([parts[0], parts[1]]);
+        });
+        return pts;
+      }).filter(b => b.length > 0);
+      return branches.length > 0 ? branches : [[]];
+    }
+
+    document.getElementById('pickPinMapBtn').onclick = () => {
+      const lat = parseFloat(document.getElementById('spotLat').value);
+      const lng = parseFloat(document.getElementById('spotLng').value);
+      draftBranches = (!isNaN(lat) && !isNaN(lng)) ? [[[lat, lng]]] : [[]];
+      isDrawingOnMap = true;
+      document.getElementById('addModal').classList.remove('open');
+      document.getElementById('drawBanner').classList.add('open');
+      updateDraftPreview();
+    };
+    document.getElementById('startMapDrawBtn').onclick = () => {
+      draftBranches = parsePolyTextareaToBranches();
+      isDrawingOnMap = true;
+      document.getElementById('addModal').classList.remove('open');
+      document.getElementById('drawBanner').classList.add('open');
+      updateDraftPreview();
+    };
+    map.on('click', (e) => {
+      if (!isDrawingOnMap) return;
+      const pt = [Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6))];
+      if (currentShapeMode === 'pin') draftBranches = [[pt]];
+      else draftBranches[draftBranches.length - 1].push(pt);
+      updateDraftPreview();
+    });
+    document.getElementById('undoPointBtn').onclick = () => {
+      for (let i = draftBranches.length - 1; i >= 0; i--) {
+        if (draftBranches[i].length > 0) {
+          draftBranches[i].pop();
+          if (draftBranches[i].length === 0 && draftBranches.length > 1) draftBranches.pop();
+          break;
+        }
+      }
+      updateDraftPreview();
+    };
+    document.getElementById('newLineBranchBtn').onclick = () => {
+      if (draftBranches[draftBranches.length - 1].length < 2) return showToast('現在のラインに2点以上打ってから次のラインを追加してください');
+      draftBranches.push([]); updateDraftPreview(); showToast(`${draftBranches.length}本目のルートを開始しました`);
+    };
+    document.getElementById('finishDrawBtn').onclick = () => {
+      isDrawingOnMap = false;
+      document.getElementById('drawBanner').classList.remove('open');
+      if (currentShapeMode === 'pin') {
+        const pt = draftBranches[0]?.[0];
+        if (pt) { document.getElementById('spotLat').value = pt[0]; document.getElementById('spotLng').value = pt[1]; }
+      } else {
+        document.getElementById('polyCoordsInput').value = draftBranches.filter(b => b.length > 0).map(b => b.map(p => `${p[0]}, ${p[1]}`).join('\n')).join('\n---\n');
+      }
+      draftLayer.clearLayers();
+      document.getElementById('addModal').classList.add('open');
+    };
+
+    function resetAddForm() {
+      editingSpotId = null; editingExistingPhotoUrl = null;
+      document.getElementById('addModalTitle').textContent = '+ 新しい聖地を投稿';
+      document.getElementById('spotTitle').value = '';
+      document.getElementById('spotAnime').value = '';
+      document.getElementById('spotCat').selectedIndex = 0; updateSubCatSelect();
+      document.getElementById('spotPref').value = '';
+      document.getElementById('spotPhotoFile').value = '';
+      document.getElementById('spotPhotoPreview').style.display = 'none';
+      setShapeMode('pin');
+      document.getElementById('spotLat').value = ''; document.getElementById('spotLng').value = '';
+      document.getElementById('polyCoordsInput').value = '';
+      document.getElementById('chkRain').checked = false; document.getElementById('chkVer').checked = false;
+      document.getElementById('chkSta').checked = false; document.getElementById('chkPark').checked = false;
+      document.getElementById('spotDesc').value = '';
+      document.getElementById('spotGmapUrl').value = '';
+      document.getElementById('spotXPostUrl').value = '';
+      draftBranches = [[]]; draftLayer.clearLayers(); isDrawingOnMap = false;
+      document.getElementById('drawBanner').classList.remove('open');
+    }
+
+    document.querySelectorAll('#popularAnimePills .anime-pill').forEach(btn => {
+      btn.onclick = () => {
+        const si = document.getElementById('searchInput');
+        const q = btn.dataset.q;
+        if (si.value === q) {
+          si.value = '';
+          btn.classList.remove('active');
+        } else {
+          document.querySelectorAll('#popularAnimePills .anime-pill').forEach(b => b.classList.remove('active'));
+          si.value = q;
+          btn.classList.add('active');
+        }
+        renderSpots();
+      };
+    });
+
+    document.getElementById('spotCat').addEventListener('change', updateSubCatSelect);
+    document.getElementById('searchInput').addEventListener('input', renderSpots);
+    document.querySelectorAll('.pill-toggle').forEach(pill => {
+      pill.onclick = () => {
+        const flag = pill.dataset.flag;
+        activeFlags[flag] = !activeFlags[flag];
+        pill.classList.toggle('active', activeFlags[flag]);
+        renderSpots();
+      };
+    });
+    document.getElementById('toggleAllCatsBtn').onclick = () => {
+      if (checkedCats.size > 0) { checkedCats.clear(); checkedSubs.clear(); }
+      else { checkedCats = new Set(CATEGORIES.map(c => c.id)); checkedSubs = new Set(CATEGORIES.flatMap(c => c.subs.map(s => s.id))); }
+      buildCategoryTree(); renderSpots();
+    };
+    document.getElementById('allJapanBtn').onclick = () => { selectedPref = 'all'; buildRegionTree(); renderSpots(); map.setView([35.6762, 139.6503], 6); };
+    document.getElementById('openInfoBtn').onclick = () => document.getElementById('infoModal').classList.add('open');
+    document.getElementById('closeHelpBtn').onclick = () => document.getElementById('helpModal').classList.remove('open');
+
+    document.getElementById('openAddBtn').onclick = () => {
+      if (!currentUser) { openAfterAuth = true; setAuthMode('login'); document.getElementById('authModal').classList.add('open'); return; }
+      resetAddForm(); document.getElementById('addModal').classList.add('open');
+    };
+    document.getElementById('closeAddBtn').onclick = () => { resetAddForm(); document.getElementById('addModal').classList.remove('open'); };
+    document.getElementById('useGpsBtn').onclick = () => {
+      if (!navigator.geolocation) return alert('GPS利用不可');
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('spotLat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('spotLng').value = pos.coords.longitude.toFixed(6);
+      }, () => alert('位置情報の許可を確認してください'));
+    };
+
+    document.getElementById('saveSpotBtn').onclick = async () => {
+      const title = document.getElementById('spotTitle').value.trim();
+      const animeTitle = document.getElementById('spotAnime').value.trim();
+      const category = document.getElementById('spotCat').value;
+      const subcategory = document.getElementById('spotSubCat').value;
+      const prefecture = document.getElementById('spotPref').value;
+      const rain_ok = document.getElementById('chkRain').checked;
+      const verified = document.getElementById('chkVer').checked;
+      const near_station = document.getElementById('chkSta').checked;
+      const global_pop = document.getElementById('chkPark').checked;
+      let description = document.getElementById('spotDesc').value.trim();
+
+      if (!title) return alert('聖地名・スポット名を入力してください');
+      if (!prefecture) return alert('都道府県を選択してください');
+
+      let lat, lng;
+      if (currentShapeMode === 'pin') {
+        lat = parseFloat(document.getElementById('spotLat').value);
+        lng = parseFloat(document.getElementById('spotLng').value);
+        if (isNaN(lat) || isNaN(lng)) return alert('緯度・経度を入力（またはマップで選択）してください');
+        if (lat < 20 || lat > 46 || lng < 122 || lng > 154) {
+          return alert('座標の形式が正しくありません（例：緯度 35.6619、経度 139.6665）。小数点（.）を確認してください。');
+        }
+      } else {
+        const branches = parsePolyTextareaToBranches().filter(b => b.length > 0);
+        if (currentShapeMode === 'line') {
+          const validLines = branches.filter(b => b.length >= 2);
+          if (validLines.length === 0) return alert('ルートは2点以上の座標を入力（またはマップでクリック）してください');
+          lat = validLines[0][0][0]; lng = validLines[0][0][1];
+          description = `${description}${SHAPE_PREFIX}${JSON.stringify({ type: 'line', lines: validLines })}`;
+        } else {
+          const zonePts = branches[0] || [];
+          if (zonePts.length < 3) return alert('エリアは3点以上の座標を入力（またはマップでクリック）してください');
+          lat = zonePts[0][0]; lng = zonePts[0][1];
+          description = `${description}${SHAPE_PREFIX}${JSON.stringify({ type: 'zone', lines: [zonePts] })}`;
+        }
+      }
+
+      const saveBtn = document.getElementById('saveSpotBtn');
+      saveBtn.disabled = true; saveBtn.textContent = '保存中...';
+
+      let photo_url = editingExistingPhotoUrl;
+      const photoFile = document.getElementById('spotPhotoFile').files[0];
+      if (photoFile) {
+        try { photo_url = await uploadSpotPhoto(photoFile); }
+        catch (err) { saveBtn.disabled = false; saveBtn.textContent = '投稿を保存'; return alert('写真のアップロードに失敗しました: ' + err.message); }
+      }
+
+      if (animeTitle) description += `\n__ANIME__:${animeTitle}`;
+      const gmapUrl = (document.getElementById('spotGmapUrl')?.value || '').trim();
+      const xPostUrl = (document.getElementById('spotXPostUrl')?.value || '').trim();
+      if (gmapUrl && /^https?:\/\//i.test(gmapUrl)) description += `\n__GMAP__:${gmapUrl}`;
+      if (xPostUrl && /^https?:\/\//i.test(xPostUrl)) description += `\n__XPOST__:${xPostUrl}`;
+
+      const tags = ['anime', 'seichispot'];
+      if (global_pop) tags.push('global_pop');
+
+      const payload = { title, category, subcategory, prefecture, region: '日本', lat, lng, rain_ok, verified, near_station, caution: false, description, app_tags: tags, photo_url };
+      if (!editingSpotId) {
+        payload.user_id = currentUser ? currentUser.id : null;
+        payload.author_name = currentUser ? getUserDisplayName(currentUser) : 'ゲスト';
+      }
+
+      const { error } = editingSpotId
+        ? await sb.from('spots').update(payload).eq('id', editingSpotId)
+        : await sb.from('spots').insert([payload]);
+
+      saveBtn.disabled = false; saveBtn.textContent = '投稿を保存';
+
+      if (error) {
+        alert('エラー: ' + error.message);
+      } else {
+        const wasEdit = Boolean(editingSpotId);
+        resetAddForm();
+        document.getElementById('addModal').classList.remove('open');
+        await loadSpots();
+        map.setView([lat, lng], 15);
+        showToast(wasEdit ? '聖地情報を更新しました！' : '聖地を投稿しました！');
+        if (!wasEdit) {
+          const shareText = encodeURIComponent(`「${title}」（${prefecture}）を #聖地Spot に投稿しました！ #聖地巡礼`);
+          document.getElementById('shareAfterPostText').textContent = `「${title}」（${prefecture}）がマップに追加されました。ぜひXでみんなに知らせてみませんか？`;
+          document.getElementById('shareAfterPostLink').href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
+          document.getElementById('shareAfterPostModal').classList.add('open');
+        }
+      }
+    };
+
+    function closeMobilePanels() {
+      document.getElementById('leftSidebar').classList.remove('mobile-open');
+      document.getElementById('rightSidebar').classList.remove('mobile-open');
+      document.querySelectorAll('.mobile-tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tabMap').classList.add('active');
+    }
+    document.getElementById('tabMap').onclick = closeMobilePanels;
+    document.getElementById('tabFilters').onclick = () => {
+      closeMobilePanels(); document.getElementById('leftSidebar').classList.add('mobile-open');
+      document.getElementById('tabFilters').classList.add('active'); document.getElementById('tabMap').classList.remove('active');
+    };
+    document.getElementById('tabList').onclick = () => {
+      closeMobilePanels(); document.getElementById('rightSidebar').classList.add('mobile-open');
+      document.getElementById('tabList').classList.add('active'); document.getElementById('tabMap').classList.remove('active');
+    };
+
+    const welcomeModal = document.getElementById('welcomeModal');
+    if (localStorage.getItem('seichispot_hide_welcome') !== '1') welcomeModal.classList.add('open');
+    document.getElementById('closeWelcomeBtn').onclick = () => {
+      if (document.getElementById('hideWelcomeForever').checked) localStorage.setItem('seichispot_hide_welcome', '1');
+      welcomeModal.classList.remove('open');
+    };
+
+    buildCategoryTree();
+    initAddFormSelects();
+    initAuth().then(() => loadSpots()).catch(err => showToast('接続エラー: ' + err.message));
+  </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
