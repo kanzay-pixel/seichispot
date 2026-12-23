@@ -35,61 +35,63 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
     body { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 
-    /* CABECERA */
+   /* CABECERA（空色〜サクラの明るいグラデーション） */
     header {
-      background: var(--header-bg); color: #f8fafc; padding: 8px 16px;
+      background: var(--header-bg); color: #ffffff; padding: 8px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 1000;
-      border-bottom: 2px solid var(--accent);
+      border-bottom: 2px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25);
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .hanko-logo {
-      width: 34px; height: 34px; border: 2px solid #fb7185; border-radius: 7px;
-      background: var(--accent); color: #fff;
+      width: 34px; height: 34px; border: 2px solid #ffffff; border-radius: 7px;
+      background: var(--accent); color: #ffffff;
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 1.15rem; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(244, 63, 94, 0.35);
     }
     .brand-text h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-    .brand-text p { font-size: 0.68rem; color: #cbd5e1; white-space: nowrap; }
+    .brand-text p { font-size: 0.68rem; color: #f0f9ff; white-space: nowrap; }
     .beta-badge {
-      display: inline-block; background: rgba(225, 29, 72, 0.28); color: #fda4af;
-      border: 1px solid #fb7185; font-size: 0.62rem; font-weight: 800;
+      display: inline-block; background: rgba(255, 255, 255, 0.25); color: #ffffff;
+      border: 1px solid #ffffff; font-size: 0.62rem; font-weight: 800;
       padding: 1px 6px; border-radius: 5px; letter-spacing: 0.06em; vertical-align: middle;
     }
 
     .header-search { flex: 1; max-width: 440px; position: relative; display: flex; align-items: center; }
     .header-search input {
-      width: 100%; background: #262f4b; border: 1px solid #3e4c75; color: #fff;
+      width: 100%; background: rgba(255, 255, 255, 0.92); border: 1px solid #ffffff; color: #0f172a;
       padding: 7px 12px 7px 32px; border-radius: 8px; font-size: 0.85rem; outline: none;
     }
-    .header-search input::placeholder { color: #94a3b8; }
-    .header-search span { position: absolute; left: 10px; font-size: 0.85rem; opacity: 0.8; }
+    .header-search input::placeholder { color: #64748b; }
+    .header-search span { position: absolute; left: 10px; font-size: 0.85rem; opacity: 0.8; color: #64748b; }
 
     .header-btns { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
     .btn-info, .btn-auth {
-      background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255, 255, 255, 0.22); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.65);
       padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .btn-info:hover, .btn-auth:hover { background: rgba(255,255,255,0.22); }
-    .btn-auth.logged-in { background: rgba(15, 118, 110, 0.55); border-color: #5eead4; }
+    .btn-info:hover, .btn-auth:hover { background: rgba(255, 255, 255, 0.38); }
+    .btn-auth.logged-in { background: rgba(13, 148, 136, 0.85); border-color: #ffffff; }
     .btn-post {
       background: var(--accent); color: #fff; border: none; padding: 7px 14px;
       border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .btn-post:hover { background: var(--accent-dark); }
 
-    /* FRANJA MINI-RANKING TOP 3 MENSUAL */
+    /* FRANJA MINI-RANKING TOP 3 MENSUAL（さわやかなパステルブルー） */
     .ranking-bar {
-      background: #232b45; color: #f8fafc; padding: 5px 14px;
+      background: #e0f2fe; color: #0369a1; padding: 5px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      font-size: 0.76rem; border-bottom: 1px solid #334066; z-index: 999;
+      font-size: 0.76rem; border-bottom: 1px solid #bae6fd; z-index: 999;
       overflow-x: auto; white-space: nowrap;
     }
     .ranking-items { display: flex; align-items: center; gap: 14px; }
-    .rank-title { color: #fde047; font-weight: 800; }
-    .rank-chip { cursor: pointer; color: #e2e8f0; }
-    .rank-chip:hover { color: #fda4af; text-decoration: underline; }
+    .rank-title { color: #e11d48; font-weight: 800; }
+    .rank-chip { cursor: pointer; color: #0f172a; font-weight: 600; }
+    .rank-chip:hover { color: #e11d48; text-decoration: underline; }
     .btn-badges {
-      background: rgba(253, 224, 71, 0.14); color: #fde047; border: 1px solid #fde047;
+      background: #ffffff; color: #e11d48; border: 1px solid #fda4af;
       padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
 
