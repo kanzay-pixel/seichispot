@@ -1872,6 +1872,28 @@
               color: pinColor, weight: 6, opacity: 0.9, dashArray: '12, 12', className: 'animated-anime-line'
             }).addTo(markersLayer).bindPopup(popupHtml);
             L.marker(layerObj.getBounds().getCenter(), { icon: divIcon }).addTo(markersLayer).bindPopup(popupHtml);
+            // Etiqueta verde "START" al inicio y "🏁" al final de la ruta
+const firstSeg = validLines[0];
+const lastSeg = validLines[validLines.length - 1];
+const startPt = firstSeg[0];
+const endPt = lastSeg[lastSeg.length - 1];
+
+const startIcon = L.divIcon({
+  className: '',
+  html: `<div style="background:#16a34a; color:#ffffff; font-size:9px; font-weight:800; letter-spacing:0.04em; padding:2px 6px; border-radius:999px; border:2px solid #ffffff; box-shadow:0 2px 6px rgba(0,0,0,0.3); white-space:nowrap; line-height:1.2;">START</div>`,
+  iconSize: [44, 18],
+  iconAnchor: [22, 9]
+});
+
+const endIcon = L.divIcon({
+  className: '',
+  html: `<div style="background:#ffffff; font-size:15px; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid #111827; box-shadow:0 2px 6px rgba(0,0,0,0.3);">🏁</div>`,
+  iconSize: [26, 26],
+  iconAnchor: [13, 13]
+});
+
+L.marker(startPt, { icon: startIcon }).addTo(markersLayer).bindPopup(popupHtml);
+L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
           } else if (s.shapeType === 'zone' && s.lines && s.lines[0] && s.lines[0].length >= 3) {
             layerObj = L.polygon(s.lines[0], {
               color: pinColor, weight: 3, fillColor: pinColor, fillOpacity: 0.22, dashArray: '12, 12', className: 'animated-anime-line'
