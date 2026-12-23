@@ -556,12 +556,23 @@
           <button type="button" class="anime-pill" data-q="ラブライブ">ラブライブ！</button>
         </div>
       </div>
-
-      <div class="sec-head">
-        <span>☑️ カテゴリー</span>
+<div>
+        <div class="sec-head">
+          <span>🗾 地域から探す</span>
+          <button type="button" id="allJapanBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全国表示</button>
+        </div>
+        <div id="regionTree"></div>
+      </div>
+     <details class="cat-accordion">
+      <summary class="sec-head" style="cursor:pointer; list-style:none;">
+        <span>▾ カテゴリーで絞る</span>
+        <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
+      </summary>
+      <div style="display:flex; justify-content:flex-end; margin:4px 0;">
         <button type="button" id="toggleAllCatsBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全選択 / 解除</button>
       </div>
       <div id="categoryTree"></div>
+    </details>
 
       <div>
         <div class="sec-head"><span>絞り込み条件</span></div>
@@ -586,13 +597,7 @@
 
     <!-- BARRA DERECHA -->
     <aside class="sidebar sidebar-right" id="rightSidebar">
-      <div>
-        <div class="sec-head">
-          <span>🗾 地域から探す</span>
-          <button type="button" id="allJapanBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全国表示</button>
-        </div>
-        <div id="regionTree"></div>
-      </div>
+      
       <div>
         <div class="sec-head">
           <span id="listSectionTitle">📡 新着の聖地</span>
