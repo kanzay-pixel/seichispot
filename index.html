@@ -2247,6 +2247,42 @@
     buildCategoryTree();
     initAddFormSelects();
     initAuth().then(() => loadSpots()).catch(err => showToast('接続エラー: ' + err.message));
+    // スライドガイド制御（ぽち）
+const guideModal = document.getElementById('guideModal');
+const guideSlider = document.getElementById('guideSlider');
+const guideDots = document.querySelectorAll('#guideDots .guide-dot');
+const guideNextBtn = document.getElementById('guideNextBtn');
+let guideIdx = 0;
+
+function updateGuideUI() {
+  guideDots.forEach((d, idx) => d.classList.toggle('active', idx === guideIdx));
+  guideNextBtn.textContent = guideIdx === 3 ? 'はじめる！' : '次へ ▶';
+}
+
+function goToGuideSlide(i) {
+  guideIdx = Math.max(0, Math.min(3, i));
+  guideSlider.scrollTo({ left: guideSlider.clientWidth * guideIdx, behavior: 'smooth' });
+  updateGuideUI();
+}
+
+document.getElementById('openGuideBtn').onclick = () => {
+  guideModal.classList.add('open');
+  setTimeout(() => goToGuideSlide(0), 50);
+};
+document.getElementById('closeGuideBtn').onclick = () => guideModal.classList.remove('open');
+document.getElementById('guidePrevBtn').onclick = () => goToGuideSlide(guideIdx - 1);
+guideNextBtn.onclick = () => {
+  if (guideIdx < 3) goToGuideSlide(guideIdx + 1);
+  else guideModal.classList.remove('open');
+};
+guideDots.forEach(d => d.onclick = () => goToGuideSlide(Number(d.dataset.idx)));
+guideSlider.addEventListener('scroll', () => {
+  const idx = Math.round(guideSlider.scrollLeft / Math.max(1, guideSlider.clientWidth));
+  if (idx !== guideIdx) {
+    guideIdx = idx;
+    updateGuideUI();
+  }
+});
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
