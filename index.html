@@ -532,7 +532,7 @@
   <!-- FRANJA COMPACTA TOP 3 MENSUAL -->
   <div class="ranking-bar">
     <div class="ranking-items" id="miniRankingItems">
-      <span class="rank-title">👑 今月の巡礼王 TOP3：</span>
+      <span class="rank-title">👑 今月の投稿者 TOP3：</span>
       <span class="rank-chip">集計中...</span>
     </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
@@ -717,7 +717,7 @@
         <div class="account-card-box">
           <label class="optin-label">
             <input type="checkbox" id="rankOptInCheckbox" checked />
-            <span>ランキング・巡礼王TOP3に参加する<br><small style="font-weight:400; color:var(--muted);">※ のんびり記録だけしたい方はOFFにできます。</small></span>
+            <span>ランキング・投稿者TOP3に参加する<br><small style="font-weight:400; color:var(--muted);">※ のんびり記録だけしたい方はOFFにできます。</small></span>
           </label>
         </div>
 
@@ -1229,9 +1229,9 @@
       const bar = document.getElementById('miniRankingItems');
       const medals = ['🥇', '🥈', '🥉'];
       if (monthlyTop.length === 0) {
-        bar.innerHTML = `<span class="rank-title">👑 今月の巡礼王 TOP3：</span><span class="rank-chip" onclick="openBadgesModal()">今月の投稿はまだありません</span>`;
+        bar.innerHTML = `<span class="rank-title">👑 今月の投稿者 TOP3：</span><span class="rank-chip" onclick="openBadgesModal()">今月の投稿はまだありません</span>`;
       } else {
-        bar.innerHTML = `<span class="rank-title">👑 今月の巡礼王 TOP3：</span>` +
+        bar.innerHTML = `<span class="rank-title">👑 今月の投稿者 TOP3：</span>` +
           monthlyTop.slice(0, 3).map(([u, c], i) => `<span class="rank-chip" onclick="openBadgesModal()">${medals[i]} @${escapeHtml(u)} (${c}件)</span>`).join('');
       }
     }
