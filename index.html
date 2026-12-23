@@ -1097,14 +1097,14 @@
       }
     }
 
-    function normalizeSpot(s) {
-      let cat = s.category || 'station_rail';
-      let sub = s.subcategory || '';
-      if (!CATEGORIES.some(c => c.id === cat)) { cat = 'station_rail'; }
-      const foundCat = CATEGORIES.find(c => c.id === cat);
-      if (!sub || !foundCat.subs.some(x => x.id === sub)) {
-        sub = foundCat.subs[0].id;
-      }
+   function normalizeSpot(s) {
+  let cat = s.category || 'transit';
+  let sub = s.subcategory || '';
+  if (!CATEGORIES.some(c => c.id === cat)) { cat = CATEGORIES[0].id; }
+  const foundCat = CATEGORIES.find(c => c.id === cat) || CATEGORIES[0];
+  if (!sub || !foundCat.subs.some(x => x.id === sub)) {
+    sub = foundCat.subs[0].id;
+  }
       const tags = Array.isArray(s.app_tags) ? s.app_tags : [];
       const hasParking = Boolean(s.parking) || tags.includes('global_pop');
       const { cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle } = parseDescriptionAndShape(s.description);
