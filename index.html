@@ -907,7 +907,55 @@
       </label>
     </div>
   </div>
-
+<!-- MODAL GUÍA DESLIZABLE (ぽち) -->
+<div class="modal-backdrop" id="guideModal">
+  <div class="modal guide-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0; font-size:1.05rem;">📖 はじめての方へ（使い方）</h2>
+      <button type="button" class="btn-sec" style="padding:4px 9px;" id="closeGuideBtn">✕</button>
+    </div>
+    <div class="guide-slider" id="guideSlider">
+      <div class="guide-slide">
+        <img src="images/guide-1.jpg" alt="このサイトって？" />
+        <div>
+          <h3>① このサイトって？</h3>
+          <p>みんなで作り上げる、アニメの舞台・聖地巡礼Wikiマップだよ！ 駅・踏切・神社・カフェなど、あなたが見つけた聖地をどんどん書き足してね🗺️</p>
+        </div>
+      </div>
+      <div class="guide-slide">
+        <img src="images/guide-2.jpg" alt="投稿のしかた" />
+        <div>
+          <h3>② 投稿のしかた（カンタン3ステップ）</h3>
+          <p>1️⃣ 無料でログイン → 2️⃣ <strong>+ 聖地投稿</strong> をタップ → 3️⃣ 地図にピンやルートを置いて保存！ 自分の XやInstagram も載せられるよ！</p>
+        </div>
+      </div>
+      <div class="guide-slide">
+        <img src="images/guide-3.jpg" alt="ランキングで楽しもう" />
+        <div>
+          <h3>③ ランキングで楽しもう！</h3>
+          <p>毎月よく投稿してくれる人は <strong>『今月の投稿者 TOP3』</strong> に表示されるよ👑 県ごとの <strong>『都道府県マスター』</strong> も目指してね！（※のんびり記録したい人はマイアカウントからOFFにもできるよ）</p>
+        </div>
+      </div>
+      <div class="guide-slide">
+        <img src="images/guide-4.jpg" alt="ぽちからのお願い" />
+        <div>
+          <h3>④ ぽちからのお願い（マナー）</h3>
+          <p>学校や住宅街は、みんなが生活している場所。騒がない・勝手に敷地に入らないで、楽しく巡礼しようね🔇✨</p>
+        </div>
+      </div>
+    </div>
+    <div class="guide-nav">
+      <button type="button" class="btn-sec" id="guidePrevBtn">◀ 前へ</button>
+      <div class="guide-dots" id="guideDots">
+        <button type="button" class="guide-dot active" data-idx="0"></button>
+        <button type="button" class="guide-dot" data-idx="1"></button>
+        <button type="button" class="guide-dot" data-idx="2"></button>
+        <button type="button" class="guide-dot" data-idx="3"></button>
+      </div>
+      <button type="button" class="btn-post" id="guideNextBtn" style="padding:7px 14px;">次へ ▶</button>
+    </div>
+  </div>
+</div>
   <script>
     const SUPABASE_URL = 'https://zxibddjaiyqwhzohfomt.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_I7Jn4LcYmlSlW8wyVmRrHg_Gf32bbnW';
