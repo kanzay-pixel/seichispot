@@ -1763,7 +1763,7 @@
       return `
         <div class="pop-card">
           <div class="pop-author">
-            <span>👤 ${authorLabel}</span>
+            <span>👤 投稿者：${authorLabel}</span>
             <span>❤️ ${likesCount}</span>
           </div>
           ${snsHtml}
@@ -1884,7 +1884,7 @@
         card.innerHTML = `
           <div class="recent-thumb">${thumbHtml}</div>
           <div class="recent-info">
-            <div class="recent-author"><span>👤 ${authorLabel}</span><span>❤️ ${likesCount}</span></div>
+            <div class="recent-author"><span>👤投稿者： ${authorLabel}</span><span>❤️ ${likesCount}</span></div>
             <h4>${escapeHtml(s.title)}</h4>
             ${animeLine}
             <div class="loc">${escapeHtml(s.prefecture || '日本')} ・ ${escapeHtml(catName)}</div>
