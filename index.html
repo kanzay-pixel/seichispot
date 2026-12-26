@@ -1057,7 +1057,113 @@
         ]
       }
     ];
+const GENRES = [
+  {
+    id: 'anime',
+    icon: '🎬',
+    name: 'アニメ・漫画',
+    subs: [
+      { id: 'anime_tv', name: 'TVアニメ / 深夜アニメ' },
+      { id: 'anime_movie', name: '劇場版・アニメ映画' },
+      { id: 'anime_manga', name: '漫画・ラノベ' }
+    ]
+  },
+  {
+    id: 'movie',
+    icon: '🎞️',
+    name: '映画・ドラマ',
+    subs: [
+      { id: 'movie_jp', name: '邦画（映画）' },
+      { id: 'movie_drama', name: 'ドラマ（TV・配信）' },
+      { id: 'movie_tokusatsu', name: '特撮・バラエティ' }
+    ]
+  },
+  {
+    id: 'artist',
+    icon: '🎤',
+    name: 'アーティスト・音楽',
+    subs: [
+      { id: 'artist_group', name: 'グループ系（アイドル等）' },
+      { id: 'artist_band', name: 'バンド・ロック' },
+      { id: 'artist_solo', name: 'ソロ・シンガー' },
+      { id: 'artist_enka', name: '演歌・歌謡曲' },
+      { id: 'artist_vocalo', name: 'ボカロ・アニソン' }
+    ]
+  },
+  {
+    id: 'game',
+    icon: '🎮',
+    name: 'ゲーム',
+    subs: [
+      { id: 'game_arcade', name: 'アーケード（ゲーセン）' },
+      { id: 'game_consumer', name: 'コンシューマー（Switch/PS等）' },
+      { id: 'game_mobile', name: 'スマホ・ソシャゲ' },
+      { id: 'game_retro', name: 'レトロゲーム' }
+    ]
+  }
+];
 
+const selectedGenreSubs = new Set();
+
+function buildGenreTree() {
+  const tree = document.getElementById('genreTree');
+  if (!tree) return;
+  tree.innerHTML = '';
+
+  GENRES.forEach(g => {
+    const details = document.createElement('details');
+    details.style.marginBottom = '4px';
+
+    const summary = document.createElement('summary');
+    summary.style.cssText = 'cursor:pointer; font-size:0.82rem; font-weight:700; padding:4px 6px; border-radius:6px; display:flex; align-items:center; gap:6px;';
+    summary.innerHTML = `<span>${g.icon} ${g.name}</span>`;
+    details.appendChild(summary);
+
+    const subWrap = document.createElement('div');
+    subWrap.style.cssText = 'padding:4px 0 4px 14px; display:flex; flex-direction:column; gap:4px;';
+    g.subs.forEach(sub => {
+      const label = document.createElement('label');
+      label.style.cssText = 'font-size:0.78rem; display:flex; align-items:center; gap:6px; cursor:pointer;';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = selectedGenreSubs.has(sub.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) selectedGenreSubs.add(sub.id);
+        else selectedGenreSubs.delete(sub.id);
+        renderSpots();
+      });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(sub.name));
+      subWrap.appendChild(label);
+    });
+    details.appendChild(subWrap);
+    tree.appendChild(details);
+  });
+
+  // 投稿フォームのセレクトボックス連動
+  const gSel = document.getElementById('spotGenre');
+  const sgSel = document.getElementById('spotSubGenre');
+  if (gSel && sgSel && gSel.options.length <= 1) {
+    GENRES.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = `${g.icon} ${g.name}`;
+      gSel.appendChild(opt);
+    });
+    gSel.addEventListener('change', () => {
+      sgSel.innerHTML = '<option value="">指定なし</option>';
+      const found = GENRES.find(x => x.id === gSel.value);
+      if (found) {
+        found.subs.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          sgSel.appendChild(opt);
+        });
+      }
+    });
+  }
+}
     const REGIONS = [
       { name: '北海道・東北', prefs: ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'] },
       { name: '関東', prefs: ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県'] },
