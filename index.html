@@ -2360,7 +2360,9 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
       const tags = ['anime', 'seichispot'];
       if (global_pop) tags.push('global_pop');
 
-      const payload = { title, category, subcategory, prefecture, region: '日本', lat, lng, rain_ok, verified, near_station, caution: false, description, app_tags: tags, photo_url };
+      const genre = document.getElementById('spotGenre')?.value || null;
+      const sub_genre = document.getElementById('spotSubGenre')?.value || null;
+      const payload = { title, category, subcategory, genre, sub_genre, prefecture, region: '日本', lat, lng, rain_ok, verified, near_station, caution: false, description, app_tags: tags, photo_url };
       if (!editingSpotId) {
         payload.user_id = currentUser ? currentUser.id : null;
         payload.author_name = currentUser ? getUserDisplayName(currentUser) : 'ゲスト';
