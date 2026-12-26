@@ -2410,6 +2410,7 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
     };
 
     buildCategoryTree();
+    buildGenreTree();
     initAddFormSelects();
     initAuth().then(() => loadSpots()).catch(err => showToast('接続エラー: ' + err.message));
     // スライドガイド制御（ぽち）
