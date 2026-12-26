@@ -1860,6 +1860,13 @@ function buildGenreTree() {
       updateSubCatSelect();
       document.getElementById('spotSubCat').value = s.normSub;
       document.getElementById('spotPref').value = s.prefecture || '';
+      const gSel = document.getElementById('spotGenre');
+      const sgSel = document.getElementById('spotSubGenre');
+      if (gSel && sgSel) {
+        gSel.value = s.genre || '';
+        gSel.dispatchEvent(new Event('change'));
+        sgSel.value = s.sub_genre || s.subGenre || '';
+      }
       setShapeMode(s.shapeType || 'pin');
       if (s.shapeType === 'pin') {
         document.getElementById('spotLat').value = s.lat;
