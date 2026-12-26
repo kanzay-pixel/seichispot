@@ -2114,7 +2114,8 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
               ${s.shapeType === 'zone' ? '<span class="mini-tag">⬠ エリア</span>' : ''}
               ${s.rain_ok ? '<span class="mini-tag">📷 構図OK</span>' : ''}
               ${s.near_station ? '<span class="mini-tag">🚃 駅近</span>' : ''}
-              ${s.hasParking ? '<span class="mini-tag">🗾 海外人気</span>' : ''}
+              ${s.hasParking ? '<span class="mini-tag">🚗 駐車場</span>' : ''}
+              ${s.verified ? '<span class="mini-tag">☕ 飲食可</span>' : ''}
             </div>
           </div>
         `;
