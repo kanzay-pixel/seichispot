@@ -545,7 +545,7 @@
 
   <div class="workspace">
     <!-- BARRA IZQUIERDA -->
-    <aside class="sidebar sidebar-left" id="leftSidebar">
+   <aside class="sidebar sidebar-left" id="leftSidebar">
       <div class="popular-anime-box">
         <div style="font-size:0.78rem; font-weight:800; color:var(--ink);">🎬 作品名でクイック検索</div>
         <div class="popular-anime-pills" id="popularAnimePills">
@@ -556,38 +556,48 @@
           <button type="button" class="anime-pill" data-q="ラブライブ">ラブライブ！</button>
         </div>
       </div>
-<div>
-        <div class="sec-head">
-          <span>🗾 地域から探す</span>
+
+      <!-- 1. ジャンル（作品・推し）→ ARRIBA Y ABIERTO -->
+      <details class="cat-accordion" open>
+        <summary class="sec-head" style="cursor:pointer; list-style:none;">
+          <span>▾ ジャンル（作品・推し）</span>
+          <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
+        </summary>
+        <div id="genreTree" class="unified-tree"></div>
+      </details>
+
+      <!-- 2. 場所のカテゴリー → ABAJO Y CERRADO -->
+      <details class="cat-accordion">
+        <summary class="sec-head" style="cursor:pointer; list-style:none;">
+          <span>▾ カテゴリー（場所）</span>
+          <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
+        </summary>
+        <div style="display:flex; justify-content:flex-end; margin:4px 0;">
+          <button type="button" id="toggleAllCatsBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全選択 / 解除</button>
+        </div>
+        <div id="categoryTree" class="unified-tree"></div>
+      </details>
+
+      <!-- 3. 地域から探す → ABAJO Y CERRADO -->
+      <details class="cat-accordion">
+        <summary class="sec-head" style="cursor:pointer; list-style:none;">
+          <span>▾ 地域から探す</span>
+          <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
+        </summary>
+        <div style="display:flex; justify-content:flex-end; margin:4px 0;">
           <button type="button" id="allJapanBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全国表示</button>
         </div>
-        <div id="regionTree"></div>
-      </div>
-     <details class="cat-accordion">
-      <summary class="sec-head" style="cursor:pointer; list-style:none;">
-        <span>▾ カテゴリーで絞る</span>
-        <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
-      </summary>
-      <div style="display:flex; justify-content:flex-end; margin:4px 0;">
-        <button type="button" id="toggleAllCatsBtn" style="font-size:0.78rem; background:none; border:none; color:var(--accent); font-weight:700; cursor:pointer;">全選択 / 解除</button>
-      </div>
-      <div id="categoryTree"></div>
-    </details>
-<!-- ジャンル（作品・推し）フィルター -->
-<details class="cat-accordion" open>
-  <summary class="sec-head" style="cursor:pointer; list-style:none;">
-    <span>▾ ジャンル（作品・推し）</span>
-    <span style="font-size:0.72rem; color:var(--muted);">開く / 閉じる</span>
-  </summary>
-  <div id="genreTree" style="margin-top:6px;"></div>
-</details>
+        <div id="regionTree" class="unified-tree"></div>
+      </details>
+
+      <!-- 絞り込み条件 -->
       <div>
         <div class="sec-head"><span>絞り込み条件</span></div>
         <div class="quick-grid">
           <div class="pill-toggle" data-flag="rain_ok">📷 同じ構図OK</div>
-          <div class="pill-toggle" data-flag="verified">🔇 住宅街・静かに</div>
           <div class="pill-toggle" data-flag="near_station">🚃 駅徒歩圏内</div>
-          <div class="pill-toggle" data-flag="parking">🗾 海外人気</div>
+          <div class="pill-toggle" data-flag="parking">🚗 駐車場あり</div>
+          <div class="pill-toggle" data-flag="verified">☕ 飲食・見学可</div>
         </div>
       </div>
     </aside>
