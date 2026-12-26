@@ -1121,33 +1121,68 @@ function buildGenreTree() {
   tree.innerHTML = '';
 
   GENRES.forEach(g => {
-    const details = document.createElement('details');
-    details.style.marginBottom = '4px';
+    const grp = document.createElement('div');
+    grp.className = 'cat-group';
 
-    const summary = document.createElement('summary');
-    summary.style.cssText = 'cursor:pointer; font-size:0.82rem; font-weight:700; padding:4px 6px; border-radius:6px; display:flex; align-items:center; gap:6px;';
-    summary.innerHTML = `<span>${g.icon} ${g.name}</span>`;
-    details.appendChild(summary);
+    const row = document.createElement('div');
+    row.className = 'cat-row';
 
-    const subWrap = document.createElement('div');
-    subWrap.style.cssText = 'padding:4px 0 4px 14px; display:flex; flex-direction:column; gap:4px;';
+    const label = document.createElement('label');
+    label.className = 'cat-main-label';
+    const allChecked = g.subs.every(sub => selectedGenreSubs.has(sub.id));
+
+    const parentCb = document.createElement('input');
+    parentCb.type = 'checkbox';
+    parentCb.checked = allChecked;
+    parentCb.addEventListener('change', () => {
+      g.subs.forEach(sub => {
+        if (parentCb.checked) selectedGenreSubs.add(sub.id);
+        else selectedGenreSubs.delete(sub.id);
+      });
+      buildGenreTree();
+      renderSpots();
+    });
+
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'cat-icon';
+    iconSpan.textContent = g.icon;
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = g.name;
+
+    label.appendChild(parentCb);
+    label.appendChild(iconSpan);
+    label.appendChild(textSpan);
+    row.appendChild(label);
+    grp.appendChild(row);
+
+    const subList = document.createElement('div');
+    subList.className = 'subcat-list';
     g.subs.forEach(sub => {
-      const label = document.createElement('label');
-      label.style.cssText = 'font-size:0.78rem; display:flex; align-items:center; gap:6px; cursor:pointer;';
+      const sRow = document.createElement('div');
+      sRow.className = 'subcat-row';
+
+      const sLabel = document.createElement('label');
+      sLabel.className = 'subcat-item';
+
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = selectedGenreSubs.has(sub.id);
       cb.addEventListener('change', () => {
         if (cb.checked) selectedGenreSubs.add(sub.id);
         else selectedGenreSubs.delete(sub.id);
+        buildGenreTree();
         renderSpots();
       });
-      label.appendChild(cb);
-      label.appendChild(document.createTextNode(sub.name));
-      subWrap.appendChild(label);
+
+      sLabel.appendChild(cb);
+      sLabel.appendChild(document.createTextNode(sub.name));
+      sRow.appendChild(sLabel);
+      subList.appendChild(sRow);
     });
-    details.appendChild(subWrap);
-    tree.appendChild(details);
+
+    grp.appendChild(subList);
+    tree.appendChild(grp);
   });
 
   // 投稿フォームのセレクトボックス連動
