@@ -1964,6 +1964,10 @@ function buildGenreTree() {
         if (activeFlags.verified && !s.verified) return false;
         if (activeFlags.near_station && !s.near_station) return false;
         if (activeFlags.parking && !s.hasParking) return false;
+        if (selectedGenreSubs.size > 0) {
+          const sg = s.sub_genre || s.subGenre || '';
+          if (!selectedGenreSubs.has(sg)) return false;
+        }
         if (q) {
           const hay = `${s.title} ${s.animeTitle || ''} ${s.prefecture || ''} ${s.cleanDesc || ''} ${getSpotAuthorName(s)}`.toLowerCase();
           if (!hay.includes(q)) return false;
