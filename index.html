@@ -1907,9 +1907,9 @@ function buildGenreTree() {
       const badges = [
         shapeBadge,
         s.rain_ok ? '<span class="pop-badge">📷 同じ構図OK</span>' : '',
-        s.verified ? '<span class="pop-badge">🔇 住宅街・静かに</span>' : '',
         s.near_station ? '<span class="pop-badge">🚃 駅徒歩圏内</span>' : '',
-        s.hasParking ? '<span class="pop-badge">🗾 海外人気</span>' : ''
+        s.hasParking ? '<span class="pop-badge">🚗 駐車場あり</span>' : '',
+        s.verified ? '<span class="pop-badge">☕ 飲食・見学可</span>' : ''
       ].join('');
 
       const sid = String(s.id);
