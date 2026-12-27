@@ -867,6 +867,63 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         width: 98%;
       }
     }
+    /* ===== 現在地（GPS）ボタン＆青い点 ===== */
+    .map-locate-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 24px;
+      z-index: 800;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+      transition: all 0.15s ease;
+    }
+    .map-locate-btn:hover {
+      background: #f0f9ff;
+      color: #0284c7;
+    }
+    .map-locate-btn.active {
+      color: #0284c7;
+      border-color: #38bdf8;
+      background: #e0f2fe;
+    }
+    @media (max-width: 960px) {
+      .map-locate-btn {
+        right: 20px;
+        bottom: 86px; /* スマホ右下の📋ボタンのすぐ上に配置 */
+      }
+    }
+
+    /* 地図上の青い現在地ドット */
+    .user-gps-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.75);
+      position: relative;
+    }
+    .user-gps-dot::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.28);
+      animation: gpsPulse 1.8s ease-out infinite;
+    }
+    @keyframes gpsPulse {
+      0% { transform: scale(0.6); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
   </style>
 </head>
 <body>
