@@ -2207,7 +2207,7 @@ function buildRegionTree() {
       const filtered = allSpots.filter(s => {
         if (!checkedCats.has(s.normCat)) return false;
         if (!checkedSubs.has(s.normSub)) return false;
-        if (selectedPref !== 'all' && s.prefecture !== selectedPref) return false;
+        if (selectedPrefs.size > 0 && !selectedPrefs.has(s.prefecture)) return false;
         if (activeFlags.rain_ok && !s.rain_ok) return false;
         if (activeFlags.verified && !s.verified) return false;
         if (activeFlags.near_station && !s.near_station) return false;
