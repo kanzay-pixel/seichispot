@@ -964,6 +964,14 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
 
     <!-- MAPA CENTRAL -->
     <main id="map">
+      <!-- 現在地（GPS）ボタン -->
+      <button type="button" id="locateMeBtn" class="map-locate-btn" title="現在地を表示" aria-label="現在地を表示">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+          <circle cx="12" cy="12" r="7"></circle>
+        </svg>
+      </button>
       <!-- お気に入り作品ショートカット（地図の上にフロート表示） -->
       <div class="fav-slots-bar map-fav-float" id="favSlotsBar">
         <div id="favSlotsList" style="display:flex; align-items:center; gap:6px;"></div>
