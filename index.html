@@ -871,6 +871,21 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         <label>🎬 作品名・アーティスト・番組名（話数・MV名などもOK）</label>
         <input type="text" id="spotAnime" placeholder="例：ぼっち・ざ・ろっく！ / ヨルシカ / ペルソナ4 / ドラマ名" maxlength="60" />
       </div>
+       <!-- ジャンル（作品・推し）選択 -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div class="field">
+      <label>🎭 ジャンル</label>
+      <select id="spotGenre">
+        <option value="">指定なし</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>サブジャンル</label>
+      <select id="spotSubGenre">
+        <option value="">指定なし</option>
+      </select>
+    </div>
+  </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="field">
           <label>カテゴリー</label>
@@ -881,21 +896,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
           <select id="spotSubCat"></select>
         </div>
       </div>
-      <!-- ジャンル（作品・推し）選択 -->
-  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-    <div class="field">
-      <label>🎭 ジャンル（任意）</label>
-      <select id="spotGenre">
-        <option value="">指定なし</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>サブジャンル（任意）</label>
-      <select id="spotSubGenre">
-        <option value="">指定なし</option>
-      </select>
-    </div>
-  </div>
+     
       <div class="field">
         <label>都道府県</label>
         <select id="spotPref"></select>
