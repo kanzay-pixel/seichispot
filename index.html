@@ -3200,6 +3200,76 @@ guideSlider.addEventListener('scroll', () => {
 
     // ページ読み込み時に実行
     loadPopularSearchPills();
+    // ===== 現在地（GPS）青い点の表示 =====
+    let userLocationMarker = null;
+    let userAccuracyCircle = null;
+    let gpsWatchId = null;
+    let hasCenteredOnce = false;
+
+    const locateMeBtn = document.getElementById('locateMeBtn');
+    if (locateMeBtn) {
+      L.DomEvent.disableClickPropagation(locateMeBtn);
+
+      locateMeBtn.onclick = () => {
+        if (!navigator.geolocation) {
+          showToast('この端末はGPSに対応していません');
+          return;
+        }
+
+        // すでに青い点が出ている場合は、その場所へスッと戻る
+        if (userLocationMarker) {
+          map.setView(userLocationMarker.getLatLng(), Math.max(map.getZoom(), 15));
+          showToast('現在地を表示しました');
+          return;
+        }
+
+        locateMeBtn.classList.add('active');
+        showToast('現在地を取得中...');
+        hasCenteredOnce = false;
+
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.min(pos.coords.accuracy || 30, 300);
+
+            if (!userLocationMarker) {
+              const gpsIcon = L.divIcon({
+                className: '',
+                html: '<div class="user-gps-dot"></div>',
+                iconSize: [16, 16],
+                iconAnchor: [8, 8]
+              });
+              userLocationMarker = L.marker([lat, lng], { icon: gpsIcon, zIndexOffset: 1000 })
+                .addTo(map)
+                .bindPopup('📍 あなたの現在地');
+              userAccuracyCircle = L.circle([lat, lng], {
+                radius: acc,
+                color: '#3b82f6',
+                weight: 1,
+                fillColor: '#60a5fa',
+                fillOpacity: 0.16,
+                interactive: false
+              }).addTo(map);
+            } else {
+              userLocationMarker.setLatLng([lat, lng]);
+              userAccuracyCircle.setLatLng([lat, lng]).setRadius(acc);
+            }
+
+            if (!hasCenteredOnce) {
+              map.setView([lat, lng], 15);
+              hasCenteredOnce = true;
+              showToast('現在地を表示しました');
+            }
+          },
+          () => {
+            locateMeBtn.classList.remove('active');
+            showToast('位置情報の許可を確認してください');
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+        );
+      };
+    }
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
