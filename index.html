@@ -2547,7 +2547,9 @@ function initAddFormSelects() {
 
       if (!title) return alert('聖地名・スポット名を入力してください');
       if (!prefecture) return alert('都道府県を選択してください');
-
+      const genre = document.getElementById('spotGenre')?.value || '';
+      if (!genre) return alert('ジャンルを選択してください');
+if (!category) return alert('カテゴリーを選択してください');      
       let lat, lng;
       if (currentShapeMode === 'pin') {
         lat = parseFloat(document.getElementById('spotLat').value);
