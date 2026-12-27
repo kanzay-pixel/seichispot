@@ -2075,7 +2075,7 @@ function buildGenreTree() {
 
         if (!word) {
           btn.className = 'fav-slot-btn';
-          btn.textContent = `+ 登録${idx + 1}`;
+          btn.textContent = `★登録${idx + 1}`;
           btn.title = 'クリックしてよく探す作品名を登録';
           btn.onclick = () => {
             const input = prompt(`お気に入り枠 ${idx + 1} に登録する作品名・アーティスト名を入力してください：\n（例：スラムダンク / 君の名は）`);
@@ -2091,7 +2091,7 @@ function buildGenreTree() {
           const key = word.toLowerCase();
           const isActive = activeFavFilters.has(key);
           btn.className = `fav-slot-btn saved${isActive ? ' active' : ''}`;
-          btn.innerHTML = `<span>${escapeHtml(word)}</span><span class="fav-slot-del" title="解除・削除">×</span>`;
+          btn.innerHTML = `<span>★${escapeHtml(word)}</span><span class="fav-slot-del" title="解除・削除">×</span>`;
           btn.onclick = (e) => {
             // 「×」を押したときは登録解除
             if (e.target.classList.contains('fav-slot-del')) {
