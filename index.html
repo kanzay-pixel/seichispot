@@ -2637,7 +2637,8 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
         const tags = Array.isArray(s.app_tags) ? s.app_tags : [];
         return tags.includes('anime') || tags.includes('seichispot') || ANIME_CATS.has(s.category);
       }).map(normalizeSpot);
-
+const welcomeCountEl = document.getElementById('welcomeSpotCount');
+      if (welcomeCountEl) welcomeCountEl.textContent = allSpots.length;
       await loadLikes();
       computeRankings();
       buildRegionTree();
