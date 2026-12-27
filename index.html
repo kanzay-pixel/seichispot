@@ -3370,6 +3370,159 @@ guideSlider.addEventListener('scroll', () => {
         );
       };
     }
+    // ===== 投稿者プロフィール＆SNSリンク（方法A：profilesテーブル連携） =====
+    let authorProfilesMap = {};
+
+    function normalizeSnsUrl(raw, type) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      const handle = val.replace(/^@+/, '').replace(/\/+$/, '');
+      if (!handle) return '';
+      if (type === 'x') return `https://x.com/${encodeURIComponent(handle)}`;
+      if (type === 'ig') return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      return '';
+    }
+
+    async function loadAuthorProfiles() {
+      try {
+        const { data, error } = await sb
+          .from('profiles')
+          .select('id, display_name, x_handle, insta_handle');
+        if (error || !data) return;
+        authorProfilesMap = {};
+        data.forEach(p => {
+          authorProfilesMap[String(p.id)] = p;
+        });
+      } catch (e) {}
+    }
+
+    // マイアカウントでプロフィール保存時に profiles テーブルにも自動保存するフック
+    window.syncMyProfileToPublicTable = async (user, displayName, xHandle, instaHandle) => {
+      if (!user || !user.id) return;
+      try {
+        const payload = {
+          id: user.id,
+          display_name: displayName || null,
+          x_handle: xHandle || null,
+          insta_handle: instaHandle || null,
+          updated_at: new Date().toISOString()
+        };
+        await sb.from('profiles').upsert(payload, { onConflict: 'id' });
+        authorProfilesMap[String(user.id)] = payload;
+      } catch (e) {}
+    };
+
+    let currentAuthorState = { userId: '', authorName: '', sort: 'new', posts: [] };
+
+    function renderAuthorPostsList() {
+      const listBox = document.getElementById('authorModalPosts');
+      if (!listBox) return;
+      listBox.innerHTML = '';
+
+      const sorted = [...currentAuthorState.posts];
+      if (currentAuthorState.sort === 'likes') {
+        sorted.sort((a, b) => (spotLikesMap[String(b.id)] || 0) - (spotLikesMap[String(a.id)] || 0));
+      } else {
+        sorted.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      }
+
+      if (sorted.length === 0) {
+        listBox.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); padding:10px 0;">投稿が見つかりませんでした。</div>';
+        return;
+      }
+
+      sorted.forEach(s => {
+        const likes = spotLikesMap[String(s.id)] || 0;
+        const thumb = s.photo_url
+          ? `<img src="${escapeHtml(s.photo_url)}" alt="" style="width:48px; height:48px; border-radius:7px; object-fit:cover; flex-shrink:0;" />`
+          : `<div style="width:48px; height:48px; border-radius:7px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0;">📍</div>`;
+
+        const row = document.createElement('div');
+        row.className = 'my-post-item';
+        row.innerHTML = `
+          ${thumb}
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
+            ${s.animeTitle ? `<div style="font-size:0.7rem; color:var(--accent-dark); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🎬 ${escapeHtml(s.animeTitle)}</div>` : ''}
+            <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.prefecture || '日本')} ・ ❤️ ${likes}</div>
+          </div>
+          <span style="font-size:0.74rem; color:var(--accent); font-weight:700; flex-shrink:0;">地図へ →</span>
+        `;
+        row.onclick = () => {
+          document.getElementById('authorModal').classList.remove('open');
+          closeMobilePanels();
+          focusSpotOnMap(s);
+        };
+        listBox.appendChild(row);
+      });
+    }
+
+    window.openAuthorModal = async (userId, authorName) => {
+      const targetName = String(authorName || '巡礼者');
+      const posts = allSpots.filter(s => {
+        if (userId && s.user_id) return String(s.user_id) === String(userId);
+        return getSpotAuthorName(s) === targetName;
+      });
+
+      const totalLikes = posts.reduce((sum, s) => sum + (spotLikesMap[String(s.id)] || 0), 0);
+
+      document.getElementById('authorModalName').textContent = `👤 ${targetName}`;
+      document.getElementById('authorModalStats').innerHTML =
+        `<span>📍 投稿 <strong>${posts.length}</strong> 件</span><span>❤️ 合計 <strong>${totalLikes}</strong> いいね</span>`;
+
+      // SNSボタン（登録がある場合のみ表示）
+      const snsBox = document.getElementById('authorModalSns');
+      snsBox.innerHTML = '';
+      if (userId && !authorProfilesMap[String(userId)]) {
+        await loadAuthorProfiles();
+      }
+      const profile = userId ? authorProfilesMap[String(userId)] : null;
+      const xUrl = profile ? normalizeSnsUrl(profile.x_handle, 'x') : '';
+      const igUrl = profile ? normalizeSnsUrl(profile.insta_handle, 'ig') : '';
+
+      if (xUrl) {
+        snsBox.innerHTML += `<a class="author-sns-btn x-btn" href="${escapeHtml(xUrl)}" target="_blank" rel="noopener noreferrer">𝕏 Xを見る</a>`;
+      }
+      if (igUrl) {
+        snsBox.innerHTML += `<a class="author-sns-btn ig-btn" href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer">📷 Instagram</a>`;
+      }
+
+      const filterBtn = document.getElementById('authorFilterMapBtn');
+      filterBtn.onclick = () => {
+        const si = document.getElementById('searchInput');
+        if (si) si.value = targetName;
+        document.getElementById('authorModal').classList.remove('open');
+        closeMobilePanels();
+        renderSpots();
+        showToast(`${targetName} さんの投稿で絞り込みました`);
+      };
+
+      currentAuthorState = { userId, authorName: targetName, sort: 'new', posts };
+
+      const btnNew = document.getElementById('authorSortNew');
+      const btnLikes = document.getElementById('authorSortLikes');
+      btnNew.classList.add('active');
+      btnLikes.classList.remove('active');
+
+      btnNew.onclick = () => {
+        currentAuthorState.sort = 'new';
+        btnNew.classList.add('active');
+        btnLikes.classList.remove('active');
+        renderAuthorPostsList();
+      };
+      btnLikes.onclick = () => {
+        currentAuthorState.sort = 'likes';
+        btnLikes.classList.add('active');
+        btnNew.classList.remove('active');
+        renderAuthorPostsList();
+      };
+
+      renderAuthorPostsList();
+      document.getElementById('authorModal').classList.add('open');
+    };
+
+    loadAuthorProfiles();
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
