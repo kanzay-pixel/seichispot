@@ -1940,39 +1940,75 @@ function buildGenreTree() {
         box.appendChild(grp);
       });
     }
-
-    function buildRegionTree() {
+function buildRegionTree() {
       const box = document.getElementById('regionTree');
+      if (!box) return;
       box.innerHTML = '';
+
       REGIONS.forEach((reg, idx) => {
         const regCount = allSpots.filter(s => reg.prefs.includes(s.prefecture)).length;
         const isOpen = expandedRegions.has(idx);
+        const allChecked = reg.prefs.every(p => selectedPrefs.has(p));
+
         const div = document.createElement('div');
         div.className = 'region-item';
         div.innerHTML = `
-          <button type="button" class="region-btn">
-            <span>${reg.name} (${regCount})</span>
-            <span>${isOpen ? '▴' : '▾'}</span>
-          </button>
+          <div class="cat-row" style="padding: 4px 2px;">
+            <label class="cat-main-label" style="font-size:0.86rem;">
+              <input type="checkbox" ${allChecked ? 'checked' : ''} />
+              <span>${reg.name} (${regCount})</span>
+            </label>
+            <button type="button" class="region-toggle-btn" style="background:none; border:none; cursor:pointer; font-size:0.85rem; padding:2px 6px; color:var(--muted);">
+              ${isOpen ? '▴' : '▾'}
+            </button>
+          </div>
           <div class="pref-tree ${isOpen ? 'open' : ''}"></div>
         `;
-        const tree = div.querySelector('.pref-tree');
-        div.querySelector('.region-btn').onclick = () => {
-          if (expandedRegions.has(idx)) expandedRegions.delete(idx); else expandedRegions.add(idx);
+
+        // 地方チェックボックス（まとめてON/OFF）
+        div.querySelector('input[type="checkbox"]').onchange = (e) => {
+          reg.prefs.forEach(p => {
+            if (e.target.checked) selectedPrefs.add(p);
+            else selectedPrefs.delete(p);
+          });
+          buildRegionTree();
+          renderSpots();
+        };
+
+        // ▴ / ▾ で都道府県リストを開閉
+        div.querySelector('.region-toggle-btn').onclick = () => {
+          if (expandedRegions.has(idx)) expandedRegions.delete(idx);
+          else expandedRegions.add(idx);
           buildRegionTree();
         };
+
+        const tree = div.querySelector('.pref-tree');
         reg.prefs.forEach(p => {
           const pCount = allSpots.filter(s => s.prefecture === p).length;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'pref-link' + (selectedPref === p ? ' active' : '');
-          btn.innerHTML = `<span>${p}</span><span>${pCount > 0 ? pCount : ''}</span>`;
-          btn.onclick = () => { selectedPref = (selectedPref === p) ? 'all' : p; buildRegionTree(); renderSpots(); };
-          tree.appendChild(btn);
+          const row = document.createElement('label');
+          row.className = 'subcat-item';
+          row.style.justifyContent = 'space-between';
+          row.style.padding = '3px 6px';
+          row.innerHTML = `
+            <span style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" ${selectedPrefs.has(p) ? 'checked' : ''} />
+              <span>${p}</span>
+            </span>
+            <span style="font-size:0.75rem; color:var(--muted);">${pCount > 0 ? pCount : ''}</span>
+          `;
+          row.querySelector('input').onchange = (e) => {
+            if (e.target.checked) selectedPrefs.add(p);
+            else selectedPrefs.delete(p);
+            buildRegionTree();
+            renderSpots();
+          };
+          tree.appendChild(row);
         });
+
         box.appendChild(div);
       });
     }
+  
 
     window.openReportModal = (id, title) => {
       reportingSpotId = String(id || ''); reportingSpotTitle = String(title || '');
