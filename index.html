@@ -1815,7 +1815,79 @@ function buildGenreTree() {
       if (file) { prev.src = URL.createObjectURL(file); prev.style.display = 'block'; }
       else prev.style.display = 'none';
     };
+// ===== お気に入り作品ショートカット（最大4枠・localStorage保存） =====
+    const FAV_SLOTS_KEY = 'seichispot_fav_slots_v1';
+    const FAV_SLOTS_COUNT = 4;
+    let favSlots = loadFavSlots();
+    let activeFavFilters = new Set();
 
+    function loadFavSlots() {
+      try {
+        const raw = localStorage.getItem(FAV_SLOTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === FAV_SLOTS_COUNT) return parsed;
+        }
+      } catch {}
+      return Array(FAV_SLOTS_COUNT).fill('');
+    }
+
+    function saveFavSlots() {
+      localStorage.setItem(FAV_SLOTS_KEY, JSON.stringify(favSlots));
+    }
+
+    function renderFavSlots() {
+      const wrap = document.getElementById('favSlotsList');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      favSlots.forEach((word, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        if (!word) {
+          btn.className = 'fav-slot-btn';
+          btn.textContent = `+ 登録${idx + 1}`;
+          btn.title = 'クリックしてよく探す作品名を登録';
+          btn.onclick = () => {
+            const input = prompt(`お気に入り枠 ${idx + 1} に登録する作品名・アーティスト名を入力してください：\n（例：スラムダンク / 君の名は）`);
+            if (input && input.trim()) {
+              favSlots[idx] = input.trim();
+              saveFavSlots();
+              activeFavFilters.add(favSlots[idx].toLowerCase());
+              renderFavSlots();
+              renderSpots();
+            }
+          };
+        } else {
+          const key = word.toLowerCase();
+          const isActive = activeFavFilters.has(key);
+          btn.className = `fav-slot-btn saved${isActive ? ' active' : ''}`;
+          btn.innerHTML = `<span>${escapeHtml(word)}</span><span class="fav-slot-del" title="解除・削除">×</span>`;
+          btn.onclick = (e) => {
+            // 「×」を押したときは登録解除
+            if (e.target.classList.contains('fav-slot-del')) {
+              e.stopPropagation();
+              activeFavFilters.delete(key);
+              favSlots[idx] = '';
+              saveFavSlots();
+              renderFavSlots();
+              renderSpots();
+              return;
+            }
+            // 本体を押したときは絞り込み ON / OFF
+            if (activeFavFilters.has(key)) activeFavFilters.delete(key);
+            else activeFavFilters.add(key);
+            renderFavSlots();
+            renderSpots();
+          };
+        }
+
+        wrap.appendChild(btn);
+      });
+    }
+
+    renderFavSlots();
     function buildCategoryTree() {
       const box = document.getElementById('categoryTree');
       box.innerHTML = '';
