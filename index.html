@@ -2178,6 +2178,11 @@ function buildGenreTree() {
           const sg = s.sub_genre || s.subGenre || '';
           if (!selectedGenreSubs.has(sg)) return false;
         }
+        if (activeFavFilters.size > 0) {
+          const hayFav = `${s.title} ${s.animeTitle || ''} ${s.cleanDesc || ''}`.toLowerCase();
+          const matched = Array.from(activeFavFilters).some(kw => hayFav.includes(kw));
+          if (!matched) return false;
+        }
         if (q) {
           const hay = `${s.title} ${s.animeTitle || ''} ${s.prefecture || ''} ${s.cleanDesc || ''} ${getSpotAuthorName(s)}`.toLowerCase();
           if (!hay.includes(q)) return false;
