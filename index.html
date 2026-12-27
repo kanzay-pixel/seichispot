@@ -2095,8 +2095,9 @@ function buildGenreTree() {
         </div>
       ` : '';
 
-      const fallbackGmapQuery = encodeURIComponent(`${s.title} ${s.prefecture || ''}`.trim());
-      const gmapUrl = s.gmapUrl ? s.gmapUrl : `https://www.google.com/maps/search/?api=1&query=${fallbackGmapQuery}`;
+     const gmapUrl = s.gmapUrl
+        ? s.gmapUrl
+        : `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
       const xPostButtonHtml = s.xPostUrl
         ? `<a href="${escapeHtml(s.xPostUrl)}" target="_blank" rel="noopener noreferrer"
              style="display:block; text-align:center; padding:8px 10px; border-radius:8px;
