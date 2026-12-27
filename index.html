@@ -1305,7 +1305,31 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       </div>
     </div>
   </div>
-
+<!-- MODAL PERFIL DE AUTOR -->
+  <div class="modal-backdrop" id="authorModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+        <div>
+          <h2 id="authorModalName" style="margin:0;">👤 投稿者</h2>
+          <div id="authorModalSns" class="author-sns-row"></div>
+        </div>
+        <button type="button" class="btn-sec" style="padding:4px 9px;" onclick="document.getElementById('authorModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="authorModalStats" class="author-stats-row"></div>
+      <button type="button" class="btn-sec" id="authorFilterMapBtn" style="width:100%; margin-bottom:10px; border-color:var(--accent); color:var(--accent-dark);">
+        🗺️ この人の投稿だけを地図に表示する
+      </button>
+      <div class="author-sort-row">
+        <span style="font-size:0.74rem; color:var(--muted); font-weight:700;">並び順：</span>
+        <button type="button" class="author-sort-btn active" id="authorSortNew">新着順</button>
+        <button type="button" class="author-sort-btn" id="authorSortLikes">いいね順</button>
+      </div>
+      <div id="authorModalPosts" class="my-posts-list" style="max-height:48dvh;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-post" onclick="document.getElementById('authorModal').classList.remove('open')">閉じる</button>
+      </div>
+    </div>
+  </div>
   <!-- MODAL REPORTE -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
