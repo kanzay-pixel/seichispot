@@ -2648,7 +2648,7 @@ function updateGuideUI() {
 }
 
 function goToGuideSlide(i) {
-  guideIdx = Math.max(0, Math.min(3, i));
+  guideIdx = Math.max(0, Math.min(2, i));
   guideSlider.scrollTo({ left: guideSlider.clientWidth * guideIdx, behavior: 'smooth' });
   updateGuideUI();
 }
@@ -2660,7 +2660,7 @@ document.getElementById('openGuideBtn').onclick = () => {
 document.getElementById('closeGuideBtn').onclick = () => guideModal.classList.remove('open');
 document.getElementById('guidePrevBtn').onclick = () => goToGuideSlide(guideIdx - 1);
 guideNextBtn.onclick = () => {
-  if (guideIdx < 3) goToGuideSlide(guideIdx + 1);
+  if (guideIdx < 2) goToGuideSlide(guideIdx + 1);
   else guideModal.classList.remove('open');
 };
 guideDots.forEach(d => d.onclick = () => goToGuideSlide(Number(d.dataset.idx)));
