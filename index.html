@@ -1407,7 +1407,7 @@ function buildGenreTree() {
     let checkedCats = new Set(CATEGORIES.map(c => c.id));
     let checkedSubs = new Set(CATEGORIES.flatMap(c => c.subs.map(s => s.id)));
     let expandedRegions = new Set();
-    let selectedPref = 'all';
+    let selectedPrefs = new Set(); // 空 = 全国表示
     let activeFlags = { rain_ok: false, verified: false, near_station: false, parking: false };
     let currentShapeMode = 'pin';
     let isDrawingOnMap = false;
