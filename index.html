@@ -676,6 +676,95 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       /* トーストが少し上に来るように調整 */
       .toast { bottom: 84px; }
     }
+    /* ===== 左バー：メニュー＆サブメニューの色分けデザイン ===== */
+    /* 大見出し（ジャンル・カテゴリー・地域）をパッと見やすく */
+    .sidebar-left details.cat-accordion > summary.sec-head {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-bottom: none;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    /* 1. ジャンル（作品・推し）→ 淡いブルー系 */
+    #genreTree .cat-group {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #bae6fd;
+    }
+    #genreTree .cat-row {
+      background: #e0f2fe;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    #genreTree .subcat-list {
+      margin-top: 6px;
+      margin-left: 10px;
+      padding-left: 12px;
+      border-left: 2.5px solid #7dd3fc;
+    }
+
+    /* 2. カテゴリー（場所）→ 淡いサクラピンク系 */
+    #categoryTree .cat-group {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #fecdd3;
+    }
+    #categoryTree .cat-row {
+      background: #ffe4e6;
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+    #categoryTree .subcat-list {
+      margin-top: 6px;
+      margin-left: 10px;
+      padding-left: 12px;
+      border-left: 2.5px solid #fda4af;
+    }
+
+    /* 3. 地域から探す → 淡いミントグリーン系 */
+    #regionTree .region-item {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 4px 8px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid #99f6e4;
+    }
+    #regionTree .pref-tree {
+      margin-top: 4px;
+      margin-left: 10px;
+      padding: 4px 0 6px 10px;
+      border-left: 2.5px solid #5eead4;
+    }
+
+    /* 大見出し自体の背景色も揃える */
+    .sidebar-left details.cat-accordion:has(#genreTree) > summary.sec-head {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .sidebar-left details.cat-accordion:has(#categoryTree) > summary.sec-head {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .sidebar-left details.cat-accordion:has(#regionTree) > summary.sec-head {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    /* サブメニューをマウスで指したときにうっすら白く光る */
+    #genreTree .subcat-row:hover,
+    #categoryTree .subcat-row:hover,
+    #regionTree .pref-tree label:hover {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
