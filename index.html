@@ -862,6 +862,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
 
     <!-- MAPA CENTRAL -->
     <main id="map">
+      <!-- お気に入り作品ショートカット（地図の上にフロート表示） -->
+      <div class="fav-slots-bar map-fav-float" id="favSlotsBar">
+        <div id="favSlotsList" style="display:flex; align-items:center; gap:6px;"></div>
+      </div>
       <div class="draw-banner" id="drawBanner">
         <span id="drawStatusText">🗺️ 1本目を描画中 (0点)</span>
         <button type="button" class="btn-draw-sub" id="undoPointBtn">↩️ 1点戻す</button>
