@@ -2749,22 +2749,51 @@ if (!category) return alert('カテゴリーを選択してください');
         }
       }
     };
+const leftSidebarEl = document.getElementById('leftSidebar');
+    const rightSidebarEl = document.getElementById('rightSidebar');
+    const drawerBackdropEl = document.getElementById('mobileDrawerBackdrop');
+    const fabFiltersEl = document.getElementById('mobileFabFilters');
+    const fabListEl = document.getElementById('mobileFabList');
 
     function closeMobilePanels() {
-      document.getElementById('leftSidebar').classList.remove('mobile-open');
-      document.getElementById('rightSidebar').classList.remove('mobile-open');
+      leftSidebarEl.classList.remove('mobile-open');
+      rightSidebarEl.classList.remove('mobile-open');
+      if (drawerBackdropEl) drawerBackdropEl.classList.remove('open');
+      if (fabFiltersEl) { fabFiltersEl.classList.remove('is-open'); fabFiltersEl.textContent = '☰'; }
+      if (fabListEl) { fabListEl.classList.remove('is-open'); fabListEl.textContent = '📋'; }
       document.querySelectorAll('.mobile-tabs button').forEach(b => b.classList.remove('active'));
-      document.getElementById('tabMap').classList.add('active');
+      const tabMap = document.getElementById('tabMap');
+      if (tabMap) tabMap.classList.add('active');
     }
+
+    function openLeftDrawer() {
+      const isOpen = leftSidebarEl.classList.contains('mobile-open');
+      closeMobilePanels();
+      if (!isOpen) {
+        leftSidebarEl.classList.add('mobile-open');
+        if (drawerBackdropEl) drawerBackdropEl.classList.add('open');
+        if (fabFiltersEl) { fabFiltersEl.classList.add('is-open'); fabFiltersEl.textContent = '✕'; }
+      }
+    }
+
+    function openRightDrawer() {
+      const isOpen = rightSidebarEl.classList.contains('mobile-open');
+      closeMobilePanels();
+      if (!isOpen) {
+        rightSidebarEl.classList.add('mobile-open');
+        if (drawerBackdropEl) drawerBackdropEl.classList.add('open');
+        if (fabListEl) { fabListEl.classList.add('is-open'); fabListEl.textContent = '✕'; }
+      }
+    }
+
+    if (fabFiltersEl) fabFiltersEl.onclick = openLeftDrawer;
+    if (fabListEl) fabListEl.onclick = openRightDrawer;
+    if (drawerBackdropEl) drawerBackdropEl.onclick = closeMobilePanels;
+
     document.getElementById('tabMap').onclick = closeMobilePanels;
-    document.getElementById('tabFilters').onclick = () => {
-      closeMobilePanels(); document.getElementById('leftSidebar').classList.add('mobile-open');
-      document.getElementById('tabFilters').classList.add('active'); document.getElementById('tabMap').classList.remove('active');
-    };
-    document.getElementById('tabList').onclick = () => {
-      closeMobilePanels(); document.getElementById('rightSidebar').classList.add('mobile-open');
-      document.getElementById('tabList').classList.add('active'); document.getElementById('tabMap').classList.remove('active');
-    };
+    document.getElementById('tabFilters').onclick = openLeftDrawer;
+    document.getElementById('tabList').onclick = openRightDrawer;
+    
 
     const welcomeModal = document.getElementById('welcomeModal');
     if (localStorage.getItem('seichispot_hide_welcome') !== '1') welcomeModal.classList.add('open');
