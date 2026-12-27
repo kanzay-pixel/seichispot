@@ -525,6 +525,14 @@
 }
     .unified-tree { margin-top: 6px; }
 details.cat-accordion > summary::-webkit-details-marker { display: none; }
+    /* ===== ランキング関係を一時的に非表示（復活するときはこのブロックを消すだけ） ===== */
+#miniRankingItems,
+#openBadgesBtn,
+.account-card-box:has(#rankOptInCheckbox),
+.account-card-box:has(#myMonthlyHistoryBox),
+.account-card-box:has(#myPrefRanksBox) {
+  display: none !important;
+}
   </style>
 </head>
 <body>
