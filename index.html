@@ -812,6 +812,61 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         justify-content: flex-end;
       }
     }
+    /* ===== ウェルカムモーダル：4人娘＋BETA色直し＋件数バッジ ===== */
+    .welcome-card {
+      position: relative;
+      overflow: visible;
+      margin-top: 88px;
+      padding-top: 40px;
+    }
+    .welcome-mascot {
+      position: absolute;
+      top: -92px; /* 上下の位置微調整はここを変更 */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96%;
+      max-width: 420px;
+      height: auto;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.2));
+    }
+    .welcome-card .beta-badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #fda4af;
+    }
+    .welcome-count-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 4px 0 10px;
+    }
+    .welcome-count-pill strong {
+      color: var(--accent-dark);
+      font-size: 0.9rem;
+    }
+    .welcome-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    @media (max-width: 480px) {
+      .welcome-card {
+        margin-top: 72px;
+        padding-top: 34px;
+      }
+      .welcome-mascot {
+        top: -76px;
+        width: 98%;
+      }
+    }
   </style>
 </head>
 <body>
