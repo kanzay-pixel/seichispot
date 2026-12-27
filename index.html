@@ -2457,6 +2457,8 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
       document.getElementById('spotAnime').value = '';
       document.getElementById('spotCat').selectedIndex = 0; updateSubCatSelect();
       document.getElementById('spotPref').value = '';
+      document.getElementById('spotGenre').value = '';
+      document.getElementById('spotSubGenre').innerHTML = '<option value="">指定なし</option>';
       document.getElementById('spotPhotoFile').value = '';
       document.getElementById('spotPhotoPreview').style.display = 'none';
       setShapeMode('pin');
