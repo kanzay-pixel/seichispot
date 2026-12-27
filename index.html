@@ -2316,17 +2316,28 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
       if (currentUser) { renderMyAccountStats(); renderMyPostsInAccount(); }
       showToast(`聖地Spot 接続完了 (${allSpots.length}件)`);
     }
-
-    function initAddFormSelects() {
-      document.getElementById('spotCat').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+function initAddFormSelects() {
+      document.getElementById('spotCat').innerHTML =
+        `<option value="">-- カテゴリーを選択 --</option>` +
+        CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
       updateSubCatSelect();
       const allPrefs = REGIONS.flatMap(r => r.prefs);
-      document.getElementById('spotPref').innerHTML = `<option value="">-- 都道府県を選択 --</option>` + allPrefs.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.getElementById('spotPref').innerHTML =
+        `<option value="">-- 都道府県を選択 --</option>` +
+        allPrefs.map(p => `<option value="${p}">${p}</option>`).join('');
     }
     function updateSubCatSelect() {
-      const cat = CATEGORIES.find(c => c.id === document.getElementById('spotCat').value) || CATEGORIES[0];
-      document.getElementById('spotSubCat').innerHTML = cat.subs.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const val = document.getElementById('spotCat').value;
+      if (!val) {
+        document.getElementById('spotSubCat').innerHTML = `<option value="">-- サブカテゴリーを選択 --</option>`;
+        return;
+      }
+      const cat = CATEGORIES.find(c => c.id === val);
+      document.getElementById('spotSubCat').innerHTML = cat
+        ? cat.subs.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+        : `<option value="">-- サブカテゴリーを選択 --</option>`;
     }
+    
     function setShapeMode(mode) {
       currentShapeMode = mode;
       document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape === mode));
