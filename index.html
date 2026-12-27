@@ -2189,6 +2189,7 @@ function buildGenreTree() {
       if (error) { btn.disabled = false; return alert('更新エラー: ' + error.message); }
       currentUser = data.user;
       await sb.from('spots').update({ author_name: newNick }).eq('user_id', currentUser.id);
+      await window.syncMyProfileToPublicTable(currentUser, newNick, xHandle, instaHandle);
       btn.disabled = false; updateAuthUI(); await loadSpots(); showToast('プロフィールを保存しました！');
     }
     document.getElementById('saveProfileBtn').onclick = saveProfileSettings;
