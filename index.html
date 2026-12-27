@@ -718,7 +718,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     <button id="tabFilters">🗾 地域</button>
     <button id="tabList">📋 一覧</button>
   </nav>
-
+<!-- スマホ用：左右スライドの丸いフローティングボタン -->
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
+  <button type="button" class="mobile-fab mobile-fab-left" id="mobileFabFilters" aria-label="カテゴリー・絞り込み" title="絞り込み">☰</button>
+  <button type="button" class="mobile-fab mobile-fab-right" id="mobileFabList" aria-label="一覧" title="一覧">📋</button>
   <div class="toast" id="toast">Supabase接続中...</div>
 
   <!-- MODAL EXPLICACIÓN (?) -->
