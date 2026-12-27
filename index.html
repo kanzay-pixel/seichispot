@@ -588,6 +588,94 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       opacity: 1;
       background: rgba(0, 0, 0, 0.12);
     }
+    /* ===== スマホ用：左右スライドドロワー＆丸いボタン ===== */
+    .mobile-fab,
+    .mobile-drawer-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      /* 下の固定タブを隠してマップを広く使う */
+      .mobile-tabs { display: none !important; }
+
+      /* 左右のサイドバーをスライドパネル化 */
+      .sidebar {
+        display: flex !important;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: min(84vw, 320px);
+        max-width: 320px;
+        z-index: 1600;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: auto;
+        padding: 16px 14px 80px;
+      }
+      .sidebar-left {
+        left: 0;
+        right: auto;
+        transform: translateX(-105%);
+        border-right: 1px solid var(--border);
+      }
+      .sidebar-right {
+        right: 0;
+        left: auto;
+        transform: translateX(105%);
+        border-left: 1px solid var(--border);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      /* 背後のうっすら暗い幕（タップで閉じる） */
+      .mobile-drawer-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(2px);
+        z-index: 1500;
+      }
+
+      /* 左右下の丸いボタン */
+      .mobile-fab {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        bottom: 22px;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 1.28rem;
+        font-weight: 800;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+        z-index: 1700;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .mobile-fab:active {
+        transform: scale(0.92);
+      }
+      .mobile-fab-left {
+        left: 16px;
+        background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      }
+      .mobile-fab-right {
+        right: 16px;
+        background: linear-gradient(135deg, #f43f5e, #e11d48);
+      }
+      .mobile-fab.is-open {
+        background: #0f172a;
+      }
+
+      /* トーストが少し上に来るように調整 */
+      .toast { bottom: 84px; }
+    }
   </style>
 </head>
 <body>
