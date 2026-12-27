@@ -2268,24 +2268,32 @@ function buildRegionTree() {
         </div>
       `;
     }
-
-    function focusSpotOnMap(s) {
+function focusSpotOnMap(s) {
       const layerObj = layerBySpotId[String(s.id)];
+      if (!layerObj) return;
+
       try {
-        if (layerObj && typeof layerObj.getBounds === 'function') {
+        if (typeof layerObj.getBounds === 'function') {
           const bounds = layerObj.getBounds();
           if (bounds && bounds.isValid()) {
-            map.fitBounds(bounds, { maxZoom: 16, padding: [40, 40] });
-            layerObj.openPopup();
-            return;
+            map.fitBounds(bounds, { maxZoom: 16, padding: [50, 50], animate: false });
           }
+        } else if (isFinite(s.lat) && isFinite(s.lng)) {
+          map.setView([s.lat, s.lng], 15, { animate: false });
         }
-        if (isFinite(s.lat) && isFinite(s.lng)) { map.setView([s.lat, s.lng], 15); if (layerObj) layerObj.openPopup(); }
+
+        // Espera un frame para que el mapa se ubique y deja que Leaflet centre el popup igual que al tocar el icono
+        setTimeout(() => {
+          layerObj.openPopup();
+        }, 100);
       } catch {
-        if (isFinite(s.lat) && isFinite(s.lng)) { map.setView([s.lat, s.lng], 15); if (layerObj) layerObj.openPopup(); }
+        if (isFinite(s.lat) && isFinite(s.lng)) {
+          map.setView([s.lat, s.lng], 15);
+          setTimeout(() => layerObj.openPopup(), 100);
+        }
       }
     }
-
+    
     function renderSpots() {
       markersLayer.clearLayers();
       layerBySpotId = {};
