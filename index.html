@@ -1243,8 +1243,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
   <!-- WELCOME MODAL -->
   <div class="welcome-backdrop" id="welcomeModal">
     <div class="welcome-card">
+      <img src="images/welcome-mascot.png" alt="聖地Spot公式キャラクター" class="welcome-mascot" />
       <div class="welcome-logo">聖</div>
       <h2>聖地Spot <span class="beta-badge">BETA</span></h2>
+      <div class="welcome-count-pill">📍 現在 <strong id="welcomeSpotCount">--</strong> 件の聖地が登録されています！</div>
       <p class="welcome-sub">
         アニメ・ドラマ・ゲーム・MVなど、好きな作品や推しの聖地をみんなで共有して巡礼できるWikiマップです。
       </p>
@@ -1254,6 +1256,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         <div class="welcome-step"><span>📍</span>投稿・いいね！<br>で記録を残す</div>
       </div>
       <button type="button" class="welcome-btn" id="closeWelcomeBtn">🗺️ マップをはじめる</button>
+      <p class="welcome-note">※ 登録不要・無料ですぐに見られます</p>
       <label class="welcome-chk">
         <input type="checkbox" id="hideWelcomeForever" /> 次回から表示しない
       </label>
