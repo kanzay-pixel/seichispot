@@ -2673,9 +2673,101 @@ guideSlider.addEventListener('scroll', () => {
     updateGuideUI();
   }
 });
+    // ===== ② 実際に検索された言葉を記録＆人気検索ワードTOP5を自動表示 =====
+    const DEFAULT_POPULAR_WORDS = ['ぼっち・ざ・ろっく！', '君の名は。', 'スラムダンク', 'ゆるキャン△', 'ラブライブ！'];
+    let searchLogTimer = null;
+    let lastLoggedKeyword = '';
+
+    // 検索ワードをSupabaseに1回だけ記録する（2文字以上・同じ語の連続送信防止）
+    async function logSearchKeyword(rawWord) {
+      const word = (rawWord || '').trim();
+      if (word.length < 2 || word.length > 40) return;
+      if (word.includes('@')) return; // メールアドレス誤入力防止
+      if (word === lastLoggedKeyword) return;
+
+      lastLoggedKeyword = word;
+      try {
+        await sb.from('search_logs').insert([{ keyword: word }]);
+      } catch (e) {
+        // ログ保存に失敗してもアプリ本体は止めない
+        console.warn('search log skipped:', e);
+      }
+    }
+
+    // 検索窓で「入力停止から1.5秒後」または「Enterキー」で記録
+    (function setupSearchLogging() {
+      const si = document.getElementById('searchInput');
+      if (!si) return;
+
+      si.addEventListener('input', () => {
+        clearTimeout(searchLogTimer);
+        searchLogTimer = setTimeout(() => {
+          logSearchKeyword(si.value);
+        }, 1500);
+      });
+
+      si.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          clearTimeout(searchLogTimer);
+          logSearchKeyword(si.value);
+        }
+      });
+    })();
+
+    // Supabaseから人気検索ワードTOP5を取得してボタン化（失敗時はデフォルト表示）
+    async function loadPopularSearchPills() {
+      const wrap = document.getElementById('popularAnimePills');
+      if (!wrap) return;
+
+      let topTitles = [];
+      try {
+        const { data, error } = await sb.rpc('get_top_search_keywords', { limit_count: 5 });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          topTitles = data.map(row => row.keyword).filter(Boolean);
+        }
+      } catch (e) {
+        console.warn('get_top_search_keywords fallback:', e);
+      }
+
+      // まだデータが少ない／エラー時はデフォルト5件で補完
+      if (topTitles.length < 5) {
+        DEFAULT_POPULAR_WORDS.forEach(w => {
+          if (topTitles.length < 5 && !topTitles.includes(w)) topTitles.push(w);
+        });
+      }
+
+      const si = document.getElementById('searchInput');
+      const currentQ = si ? si.value.trim() : '';
+
+      wrap.innerHTML = '';
+      topTitles.forEach(title => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'anime-pill' + (currentQ === title ? ' active' : '');
+        btn.dataset.q = title;
+        btn.textContent = title;
+        btn.onclick = () => {
+          if (si.value === title) {
+            si.value = '';
+            btn.classList.remove('active');
+          } else {
+            wrap.querySelectorAll('.anime-pill').forEach(b => b.classList.remove('active'));
+            si.value = title;
+            btn.classList.add('active');
+            logSearchKeyword(title); // クイック検索のタップもカウント
+          }
+          renderSpots();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    // ページ読み込み時に実行
+    loadPopularSearchPills();
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
