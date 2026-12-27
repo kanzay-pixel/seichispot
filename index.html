@@ -2553,7 +2553,7 @@ function initAddFormSelects() {
       else { checkedCats = new Set(CATEGORIES.map(c => c.id)); checkedSubs = new Set(CATEGORIES.flatMap(c => c.subs.map(s => s.id))); }
       buildCategoryTree(); renderSpots();
     };
-    document.getElementById('allJapanBtn').onclick = () => { selectedPref = 'all'; buildRegionTree(); renderSpots(); map.setView([35.6762, 139.6503], 6); };
+    document.getElementById('allJapanBtn').onclick = () => { selectedPrefs.clear(); buildRegionTree(); renderSpots(); map.setView([35.6762, 139.6503], 6); };
     document.getElementById('openInfoBtn').onclick = () => document.getElementById('infoModal').classList.add('open');
     document.getElementById('closeHelpBtn').onclick = () => document.getElementById('helpModal').classList.remove('open');
 
