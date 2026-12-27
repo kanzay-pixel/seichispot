@@ -533,6 +533,61 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
 .account-card-box:has(#myPrefRanksBox) {
   display: none !important;
 }
+    /* ===== お気に入り作品ショートカットバー ===== */
+    .fav-slots-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+    }
+    .fav-slots-label {
+      font-weight: 800;
+      color: #0369a1;
+      flex-shrink: 0;
+      font-size: 0.74rem;
+    }
+    .fav-slot-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px dashed #7dd3fc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .fav-slot-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .fav-slot-btn.saved {
+      border-style: solid;
+      border-color: #7dd3fc;
+      color: #0f172a;
+    }
+    .fav-slot-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .fav-slot-del {
+      font-size: 0.7rem;
+      opacity: 0.75;
+      margin-left: 2px;
+      padding: 0 2px;
+      border-radius: 50%;
+    }
+    .fav-slot-del:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -554,18 +609,23 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       <button class="btn-post" id="openAddBtn">+ 聖地投稿</button>
     </div>
   </header>
-
-  <!-- FRANJA COMPACTA TOP 3 MENSUAL -->
+<!-- FRANJA COMPACTA（お気に入り作品バー） -->
   <div class="ranking-bar">
     <div class="ranking-items" id="miniRankingItems">
       <span class="rank-title">👑 今月の投稿者 TOP3：</span>
       <span class="rank-chip">集計中...</span>
     </div>
+    <!-- お気に入り作品ショートカット（4スロット・localStorage保存） -->
+    <div class="fav-slots-bar" id="favSlotsBar">
+      <span class="fav-slots-label">⭐ お気に入り作品：</span>
+      <div id="favSlotsList" style="display:flex; align-items:center; gap:6px;"></div>
+    </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-  <button type="button" class="btn-guide" id="openGuideBtn">❓ はじめての方へ</button>
-  <button type="button" class="btn-badges" id="openBadgesBtn">🏅 ランキング一覧</button>
-</div>
+      <button type="button" class="btn-guide" id="openGuideBtn">❓ はじめての方へ</button>
+      <button type="button" class="btn-badges" id="openBadgesBtn">🏅 ランキング一覧</button>
+    </div>
   </div>
+
 
   <div class="workspace">
     <!-- BARRA IZQUIERDA -->
