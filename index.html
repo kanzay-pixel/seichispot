@@ -1797,13 +1797,58 @@ function buildGenreTree() {
         .filter(seg => seg.length > 0);
       return segs.length > 0 ? segs : null;
     }
+function normalizeForSearch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\s\u3000・･\-ー_!！?？。、,.「」『』()（）【】△★☆:：/／]/g, '');
+    }
+
+    async function fetchAnimeAliasesFromAniList(title) {
+      const clean = String(title || '').trim();
+      if (!clean) return [];
+      const query = `
+        query ($search: String) {
+          Media(search: $search, type: ANIME) {
+            title { romaji english native }
+            synonyms
+          }
+        }
+      `;
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query, variables: { search: clean } })
+        });
+        if (!res.ok) return [];
+        const json = await res.json();
+        const media = json?.data?.Media;
+        if (!media) return [];
+        const candidates = [
+          media.title?.romaji,
+          media.title?.english,
+          media.title?.native,
+          ...(Array.isArray(media.synonyms) ? media.synonyms : [])
+        ].map(s => String(s || '').trim()).filter(Boolean);
+        return [...new Set(candidates)].slice(0, 12);
+      } catch (e) {
+        console.warn('AniList alias fetch skipped:', e);
+        return [];
+      }
+    }
 
     function parseDescriptionAndShape(rawDesc) {
       let text = String(rawDesc || '');
       let gmapUrl = '';
       let xPostUrl = '';
       let animeTitle = '';
+      let animeAliases = '';
 
+      const aliasMatch = text.match(/\n?__ALIASES__:([^\n]+)/);
+      if (aliasMatch) {
+        animeAliases = aliasMatch[1].trim();
+        text = text.replace(aliasMatch[0], '');
+      }
       const animeMatch = text.match(/\n?__ANIME__:([^\n]+)/);
       if (animeMatch) {
         animeTitle = animeMatch[1].trim();
@@ -1821,7 +1866,7 @@ function buildGenreTree() {
       }
 
       const idx = text.indexOf(SHAPE_PREFIX);
-      if (idx === -1) return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle };
+      if (idx === -1) return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle, animeAliases };
       const cleanDesc = text.slice(0, idx).trim();
       try {
         const parsed = JSON.parse(text.slice(idx + SHAPE_PREFIX.length));
@@ -1832,12 +1877,14 @@ function buildGenreTree() {
           lines: normalizeLinesArray(rawPts),
           gmapUrl,
           xPostUrl,
-          animeTitle
+          animeTitle,
+          animeAliases
         };
       } catch {
-        return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle };
+        return { cleanDesc: text.trim(), shapeType: 'pin', lines: null, gmapUrl, xPostUrl, animeTitle, animeAliases };
       }
     }
+  
 
    function normalizeSpot(s) {
   let cat = s.category || 'transit';
@@ -1849,10 +1896,10 @@ function buildGenreTree() {
   }
       const tags = Array.isArray(s.app_tags) ? s.app_tags : [];
       const hasParking = Boolean(s.parking) || tags.includes('global_pop');
-      const { cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle } = parseDescriptionAndShape(s.description);
+      const { cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle, animeAliases } = parseDescriptionAndShape(s.description);
       const lat = Number(s.lat);
       const lng = Number(s.lng);
-      return { ...s, lat, lng, normCat: cat, normSub: sub, hasParking, cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle };
+      return { ...s, lat, lng, normCat: cat, normSub: sub, hasParking, cleanDesc, shapeType, lines, gmapUrl, xPostUrl, animeTitle, animeAliases };
     }
 
     let currentUser = null;
