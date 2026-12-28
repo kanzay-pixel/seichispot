@@ -1326,12 +1326,18 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         <select id="spotPref"></select>
       </div>
       <div class="field">
-        <label>📷 写真を追加（任意）</label>
+        <label style="display:flex; align-items:center; gap:6px;">
+          📷 写真を追加（任意）
+          <button type="button" class="q-btn mini" onclick="openHelp('📷 写真の追加について', 'ご自身で撮影した現地の写真のみ投稿できます。アニメ本編・MV・番組のスクリーンショット等の無断転載はご遠慮ください。スマホの大きな写真も自動で軽くして保存されます。')">?</button>
+        </label>
         <input type="file" id="spotPhotoFile" accept="image/*" />
         <img id="spotPhotoPreview" class="photo-preview" alt="プレビュー" />
       </div>
       <div class="field">
-        <label>表示タイプ（ピン・巡礼ルート・エリア）</label>
+        <label style="display:flex; align-items:center; gap:6px;">
+          表示タイプ（ピン・巡礼ルート・エリア）
+          <button type="button" class="q-btn mini" onclick="openHelp('表示タイプの使い分け', '📍 ピン：踏切・神社・カフェなど「1つの場所」のときに選びます。\n\n〰️ 巡礼ルート：通学路・海岸沿い・街歩きコースなど「線でたどる道」のときに選びます。\n\n⬠ 聖地エリア：商店街・公園・学校周辺など「範囲で囲みたい場所」のときに選びます。')">?</button>
+        </label>
         <div class="shape-selector">
           <button type="button" class="shape-btn active" data-shape="pin">📍 ピン（1地点）</button>
           <button type="button" class="shape-btn" data-shape="line">〰️ 巡礼ルート</button>
@@ -1339,7 +1345,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         </div>
       </div>
       <div class="field" id="pinCoordsBox">
-        <label>緯度・経度 (Googleマップからコピー / マップで選択)</label>
+        <label style="display:flex; align-items:center; gap:6px;">
+          緯度・経度 (Googleマップからコピー / マップで選択)
+          <button type="button" class="q-btn mini" onclick="openHelp('緯度・経度の入力方法', 'Googleマップで場所を長押し（PCは右クリック）すると数字が出るので、それをコピー＆ペーストできます。\n\nもっと簡単な方法として、下の「🗺️ マップでピンを置く」を押して地図をタップするだけでも自動入力されます！')">?</button>
+        </label>
         <div style="display:flex; gap:6px;">
           <input type="number" step="any" min="20" max="46" id="spotLat" placeholder="緯度 (例: 35.6619)" />
           <input type="number" step="any" min="122" max="154" id="spotLng" placeholder="経度 (例: 139.6665)" />
@@ -1354,8 +1363,12 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         <textarea id="polyCoordsInput" rows="4" placeholder="下のボタンを押してマップをクリックすると自動入力されます"></textarea>
         <button type="button" class="btn-sec" id="startMapDrawBtn" style="margin-top:6px; width:100%;">🗺️ マップでルート・エリアを描く（ドラッグ調整可）</button>
       </div>
-      <div class="field">
-        <label>特徴・条件</label>
+      <div class="field"><!-- ★ 1367行目だけを下の4行に書き換える -->
+          <label style="display:flex; align-items:center; gap:6px;">
+            特徴・条件
+            <button type="button" class="q-btn mini" onclick="openHelp('特徴・条件の目安', '📷 同じ構図OK：立入禁止や撮影禁止ではなく、マナーを守れば作中と同じ角度で撮影できる場所。\n🚃 駅徒歩圏内：最寄り駅から徒歩で行きやすい場所。\n🚗 駐車場あり：周辺や施設に駐車場がある場所。\n☕ 飲食・見学可：お店として利用したり、中を見学したりできる場所。')">?</button>
+          </label>
+          <!-- ★ ここから下（元の1368〜1373行目）はそのまま残す -->
         <div class="check-row">
          <label><input type="checkbox" id="chkRain" /> 📷 同じ構図OK</label>
           <label><input type="checkbox" id="chkSta" /> 🚃 駅徒歩圏内</label>
