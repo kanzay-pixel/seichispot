@@ -1497,68 +1497,77 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
           <button type="button" class="btn-post" id="submitAuthBtn">パスワードでログイン</button>
         </div>
       </div>
-
-      <div id="authLoggedInBox" style="display:none;">
-        <h2>👤 マイアカウント</h2>
-        <p id="userEmailDisplay" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></p>
-
-        <div class="field">
-          <label>ニックネーム（各投稿に表示されます）</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="editNicknameInput" placeholder="ニックネームを入力" maxlength="20" />
-            <button type="button" class="btn-post" id="saveProfileBtn" style="padding:7px 14px;">保存</button>
-          </div>
+<div id="authLoggedInBox" style="display:none;">
+        <!-- 上部にはみ出す4枚のインデックス・マーカー -->
+        <div class="nb-top-markers">
+          <button type="button" class="nb-marker m-profile active" id="nbTabProfile" onclick="switchNotebookTab('profile')">👤 プロフ</button>
+          <button type="button" class="nb-marker m-want" id="nbTabWant" onclick="switchNotebookTab('want')">📍 行きたい</button>
+          <button type="button" class="nb-marker m-done" id="nbTabDone" onclick="switchNotebookTab('done')">✅ 行った！</button>
+          <button type="button" class="nb-marker m-mine" id="nbTabMine" onclick="switchNotebookTab('mine')">📝 投稿</button>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div class="field">
-            <label>𝕏 (Twitter) ID（任意）</label>
-            <input type="text" id="editXHandle" placeholder="@なしでOK" maxlength="40" />
-          </div>
-          <div class="field">
-            <label>Instagram ID（任意）</label>
-            <input type="text" id="editInstaHandle" placeholder="@なしでOK" maxlength="40" />
-          </div>
-        </div>
-<div class="account-card-box">
-          <div style="font-size:0.84rem; font-weight:800;">🎨 デザインテーマ</div>
-          <div class="theme-switcher">
-            <button type="button" class="theme-btn active" data-theme="modern">✨ モダン（標準）</button>
-            <button type="button" class="theme-btn" data-theme="notebook">📒 旅の手帳</button>
-          </div>
-        </div>
-        <div class="account-card-box">
-          <label class="optin-label">
-            <input type="checkbox" id="rankOptInCheckbox" checked />
-            <span>ランキング・投稿者TOP3に参加する<br><small style="font-weight:400; color:var(--muted);">※ のんびり記録だけしたい方はOFFにできます。</small></span>
-          </label>
-        </div>
+        <div class="modal-inner-scroll">
+          <!-- 1. プロフィール＆設定パネル -->
+          <div id="nbPanelProfile">
+            <h2>👤 マイアカウント</h2>
+            <p id="userEmailDisplay" style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;"></p>
 
-        <div class="account-card-box">
-          <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">🏆 過去の成績（月間）</div>
-          <div id="myMonthlyHistoryBox" style="font-size:0.8rem; color:#334155;"></div>
-        </div>
+            <div class="field">
+              <label>ニックネーム（各投稿に表示されます）</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="editNicknameInput" placeholder="ニックネームを入力" maxlength="20" />
+                <button type="button" class="btn-post" id="saveProfileBtn" style="padding:7px 14px;">保存</button>
+              </div>
+            </div>
 
-        <div class="account-card-box">
-          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:800;">
-            <span>🗾 都道府県ランキング（累計）</span>
-            <span id="prefConquestText" style="color:var(--accent);">0 / 47</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill" id="prefConquestBar" style="width:0%;"></div></div>
-          <div id="myPrefRanksBox" style="max-height:140px; overflow-y:auto;"></div>
-        </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="field">
+                <label>𝕏 (Twitter) ID（任意）</label>
+                <input type="text" id="editXHandle" placeholder="@なしでOK" maxlength="40" />
+              </div>
+              <div class="field">
+                <label>Instagram ID（任意）</label>
+                <input type="text" id="editInstaHandle" placeholder="@なしでOK" maxlength="40" />
+              </div>
+            </div>
 
-        <div class="my-posts-box">
-          <div class="sec-head" style="border-bottom:none; padding-bottom:4px;">
-            <span>📒 わたしの旅の手帳</span>
-            <span id="myPostsCount" style="font-size:0.78rem; color:var(--accent);">0件</span>
+            <div class="account-card-box">
+              <div style="font-size:0.84rem; font-weight:800;">🎨 デザインテーマ</div>
+              <div class="theme-switcher">
+                <button type="button" class="theme-btn active" data-theme="modern">✨ モダン（標準）</button>
+                <button type="button" class="theme-btn" data-theme="notebook">📒 旅の手帳</button>
+              </div>
+            </div>
+
+            <!-- ランキング系（現在はCSSで非表示） -->
+            <div class="account-card-box">
+              <label class="optin-label">
+                <input type="checkbox" id="rankOptInCheckbox" checked />
+                <span>ランキング・投稿者TOP3に参加する<br><small style="font-weight:400; color:var(--muted);">※ のんびり記録だけしたい方はOFFにできます。</small></span>
+              </label>
+            </div>
+            <div class="account-card-box">
+              <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">🏆 過去の成績（月間）</div>
+              <div id="myMonthlyHistoryBox" style="font-size:0.8rem; color:#334155;"></div>
+            </div>
+            <div class="account-card-box">
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:800;">
+                <span>🗾 都道府県ランキング（累計）</span>
+                <span id="prefConquestText" style="color:var(--accent);">0 / 47</span>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" id="prefConquestBar" style="width:0%;"></div></div>
+              <div id="myPrefRanksBox" style="max-height:140px; overflow-y:auto;"></div>
+            </div>
           </div>
-          <div class="notebook-tabs">
-            <button type="button" class="nb-tab-btn active" id="nbTabWant" onclick="switchNotebookTab('want')">📍 行きたい</button>
-            <button type="button" class="nb-tab-btn" id="nbTabDone" onclick="switchNotebookTab('done')">✅ 行った！</button>
-            <button type="button" class="nb-tab-btn" id="nbTabMine" onclick="switchNotebookTab('mine')">📝 投稿一覧</button>
+
+          <!-- 2〜4. 行きたい / 行った！ / 投稿一覧パネル -->
+          <div id="nbPanelList" style="display:none;">
+            <div class="sec-head" style="border-bottom:none; padding-bottom:4px;">
+              <span id="nbListTitle">📍 行ってみたい！</span>
+              <span id="myPostsCount" style="font-size:0.78rem; color:var(--accent);">0件</span>
+            </div>
+            <div id="myPostsList" class="my-posts-list" style="max-height:52dvh;"></div>
           </div>
-          <div id="myPostsList" class="my-posts-list"></div>
         </div>
 
         <div class="modal-actions">
@@ -1566,6 +1575,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
           <button type="button" class="btn-post" style="background:#be123c;" id="logoutBtn">ログアウト</button>
         </div>
       </div>
+      
     </div>
   </div>
 
