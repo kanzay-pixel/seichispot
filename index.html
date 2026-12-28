@@ -1000,6 +1000,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       color: var(--accent-dark);
       border-color: #fda4af;
     }
+    #helpDesc { white-space: pre-line; }
   </style>
 </head>
 <body>
@@ -1385,7 +1386,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         <input type="url" id="spotGmapUrl" placeholder="https://maps.app.goo.gl/... または Googleマップの共有リンク" />
       </div>
       <div class="field">
-        <label>紹介ポスト・Xリンク（任意）</label>
+        <label style="display:flex; align-items:center; gap:6px;">
+       紹介ポスト・Xリンク（任意）
+       <button type="button" class="q-btn mini" onclick="openHelp('紹介ポスト・Xリンクについて', 'ご自身のXで投稿した「聖地の比較写真」や「巡礼レポート」のポストURLを貼ることができます。入力すると、地図のポップアップに紹介ポストへのリンクボタンが表示されます。')">?</button>
+     </label>
         <input type="url" id="spotXPostUrl" placeholder="https://x.com/... （比較写真や紹介ポストURL）" />
       </div>
       <div class="modal-actions">
