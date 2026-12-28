@@ -4016,10 +4016,13 @@ guideSlider.addEventListener('scroll', () => {
         box.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); padding:10px 4px; text-align:center;">${emptyMsg}</div>`;
         return;
       }
-
-      items.forEach(s => {
+items.forEach(s => {
         const sid = String(s.id);
         const likes = spotLikesMap[sid] || 0;
+        const thumb = s.photo_url
+          ? `<img src="${escapeHtml(s.photo_url)}" alt="" style="width:48px; height:48px; border-radius:7px; object-fit:cover; flex-shrink:0;" />`
+          : `<div style="width:48px; height:48px; border-radius:7px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0;">📍</div>`;
+
         const shareText = encodeURIComponent(`【${s.title}】(${s.prefecture || '日本'}) に聖地巡礼してきました！✅ #聖地巡礼 #聖地Spot`);
         const shareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
         const rightHtml = notebookTab === 'done'
@@ -4032,8 +4035,10 @@ guideSlider.addEventListener('scroll', () => {
         const row = document.createElement('div');
         row.className = 'my-post-item';
         row.innerHTML = `
+          ${thumb}
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
+            ${s.animeTitle ? `<div style="font-size:0.7rem; color:var(--accent-dark); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📺 ${escapeHtml(s.animeTitle)}</div>` : ''}
             <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.prefecture || '日本')} ・ ❤️ ${likes}</div>
           </div>
           ${rightHtml}
@@ -4041,6 +4046,7 @@ guideSlider.addEventListener('scroll', () => {
         row.onclick = () => { document.getElementById('authModal').classList.remove('open'); closeMobilePanels(); focusSpotOnMap(s); };
         box.appendChild(row);
       });
+      
     };
   </script>
   <script>
