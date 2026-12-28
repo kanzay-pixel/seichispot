@@ -1259,6 +1259,52 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     body.theme-notebook .nb-marker.active {
       border-bottom: 2px solid #fffdf7;
     }
+    /* ===== 右バーカード：左上に黄色い付箋「行きたい」／右上に透明な赤スタンプ「済」 ===== */
+    .recent-thumb {
+      position: relative;
+    }
+    .card-visit-badge {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* 左上：小さな黄色い付箋（行きたい） */
+    .card-visit-badge.want {
+      top: 8px;
+      left: 8px;
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #facc15;
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      transform: rotate(-4deg);
+      box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.18);
+      line-height: 1.2;
+    }
+
+    /* 右上：56px の透明な赤い丸スタンプ（済） */
+    .card-visit-badge.done {
+      top: 8px;
+      right: 8px;
+      width: 56px;
+      height: 56px;
+      border: 3px solid rgba(220, 38, 38, 0.9);
+      border-radius: 50%;
+      background: transparent;
+      color: rgba(220, 38, 38, 0.92);
+      font-weight: 900;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-14deg);
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
