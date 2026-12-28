@@ -1626,7 +1626,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
 const GENRES = [
   {
     id: 'anime',
-    icon: '🎬',
+    icon: '📺',
     name: 'アニメ・漫画',
     subs: [
       { id: 'anime_tv', name: 'TVアニメ' },
@@ -2662,7 +2662,7 @@ function buildRegionTree() {
       const shareText = encodeURIComponent(`【${s.title}】(${s.prefecture || '日本'}) を聖地Spotで発見！ #聖地巡礼 #聖地Spot${animeHash} ${prefTag}`);
       const shareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
       const photoHtml = s.photo_url ? `<img class="pop-photo" src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : '';
-      const animeBadgeHtml = s.animeTitle ? `<div class="pop-anime-badge">🎬 ${escapeHtml(s.animeTitle)}</div>` : '';
+      const animeBadgeHtml = s.animeTitle ? `<div class="pop-anime-badge">📺 ${escapeHtml(s.animeTitle)}</div>` : '';
 
       return `
         <div class="pop-card">
@@ -2823,7 +2823,7 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
         if (layerObj) layerBySpotId[sid] = layerObj;
 
         const thumbHtml = s.photo_url ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : icon;
-        const animeLine = s.animeTitle ? `<div class="anime-tag-line">🎬 ${escapeHtml(s.animeTitle)}</div>` : '';
+        const animeLine = s.animeTitle ? `<div class="anime-tag-line">📺 ${escapeHtml(s.animeTitle)}</div>` : '';
         const card = document.createElement('div');
         card.className = 'recent-card';
         card.innerHTML = `
@@ -3522,7 +3522,7 @@ guideSlider.addEventListener('scroll', () => {
           ${thumb}
           <div style="min-width:0; flex:1;">
             <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
-            ${s.animeTitle ? `<div style="font-size:0.7rem; color:var(--accent-dark); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🎬 ${escapeHtml(s.animeTitle)}</div>` : ''}
+            ${s.animeTitle ? `<div style="font-size:0.7rem; color:var(--accent-dark); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📺 ${escapeHtml(s.animeTitle)}</div>` : ''}
             <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.prefecture || '日本')} ・ ❤️ ${likes}</div>
           </div>
           <span style="font-size:0.74rem; color:var(--accent); font-weight:700; flex-shrink:0;">地図へ →</span>
