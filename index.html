@@ -3154,7 +3154,11 @@ L.marker(endPt, { icon: endIcon }).addTo(markersLayer).bindPopup(popupHtml);
         }
         if (layerObj) layerBySpotId[sid] = layerObj;
 
-        const thumbHtml = s.photo_url ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : icon;
+        const visitStatus = getVisitStatus(sid);
+        const visitBadgeHtml = visitStatus === 'done'
+          ? `<span class="card-visit-badge done">済</span>`
+          : (visitStatus === 'want' ? `<span class="card-visit-badge want">行きたい</span>` : '');
+        const thumbHtml = (s.photo_url ? `<img src="${escapeHtml(s.photo_url)}" alt="${escapeHtml(s.title)}" />` : icon) + visitBadgeHtml;
         const animeLine = s.animeTitle ? `<div class="anime-tag-line">📺 ${escapeHtml(s.animeTitle)}</div>` : '';
         const card = document.createElement('div');
         card.className = 'recent-card';
