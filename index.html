@@ -1418,7 +1418,13 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
             <input type="text" id="editInstaHandle" placeholder="@なしでOK" maxlength="40" />
           </div>
         </div>
-
+<div class="account-card-box">
+          <div style="font-size:0.84rem; font-weight:800;">🎨 デザインテーマ</div>
+          <div class="theme-switcher">
+            <button type="button" class="theme-btn active" data-theme="modern">✨ モダン（標準）</button>
+            <button type="button" class="theme-btn" data-theme="notebook">📒 旅の手帳</button>
+          </div>
+        </div>
         <div class="account-card-box">
           <label class="optin-label">
             <input type="checkbox" id="rankOptInCheckbox" checked />
@@ -1441,9 +1447,14 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         </div>
 
         <div class="my-posts-box">
-          <div class="sec-head" style="border-bottom:none; padding-bottom:2px;">
-            <span>📍 あなたの投稿一覧</span>
+          <div class="sec-head" style="border-bottom:none; padding-bottom:4px;">
+            <span>📒 わたしの旅の手帳</span>
             <span id="myPostsCount" style="font-size:0.78rem; color:var(--accent);">0件</span>
+          </div>
+          <div class="notebook-tabs">
+            <button type="button" class="nb-tab-btn active" id="nbTabWant" onclick="switchNotebookTab('want')">📍 行きたい</button>
+            <button type="button" class="nb-tab-btn" id="nbTabDone" onclick="switchNotebookTab('done')">✅ 行った！</button>
+            <button type="button" class="nb-tab-btn" id="nbTabMine" onclick="switchNotebookTab('mine')">📝 投稿一覧</button>
           </div>
           <div id="myPostsList" class="my-posts-list"></div>
         </div>
