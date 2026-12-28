@@ -3146,7 +3146,17 @@ if (!category) return alert('カテゴリーを選択してください');
         catch (err) { saveBtn.disabled = false; saveBtn.textContent = '投稿を保存'; return alert('写真のアップロードに失敗しました: ' + err.message); }
       }
 
-      if (animeTitle) description += `\n__ANIME__:${animeTitle}`;
+      if (animeTitle) {
+        description += `\n__ANIME__:${animeTitle}`;
+        if (genre === 'anime') {
+          saveBtn.textContent = '別名を取得中...';
+          const aliases = await fetchAnimeAliasesFromAniList(animeTitle);
+          if (aliases.length > 0) {
+            description += `\n__ALIASES__:${aliases.join('|')}`;
+          }
+          saveBtn.textContent = '保存中...';
+        }
+      }
       const gmapUrl = (document.getElementById('spotGmapUrl')?.value || '').trim();
       const xPostUrl = (document.getElementById('spotXPostUrl')?.value || '').trim();
       if (gmapUrl && /^https?:\/\//i.test(gmapUrl)) description += `\n__GMAP__:${gmapUrl}`;
