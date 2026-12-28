@@ -1258,32 +1258,6 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     body.theme-notebook .nb-marker.active {
       border-bottom: 2px solid #fffdf7;
     }
-    /* ===== 📒 手帳サイズを全タブでピタッと固定（ガタつき防止） ===== */
-    #authModal .modal {
-      display: flex;
-      flex-direction: column;
-      height: 520px;        /* お好みで 480px〜560px に調整OK */
-      max-height: 82dvh;
-    }
-    #authModal #authLoggedInBox {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-    }
-    #authModal .modal-inner-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    #authModal .my-posts-list {
-      max-height: none;     /* 中のリストも手帳の高さに合わせて自動で伸びる */
-    }
-    #authModal .modal-actions {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
   </style>
 </head>
 <body>
