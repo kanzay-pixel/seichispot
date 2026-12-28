@@ -2863,6 +2863,14 @@ function buildRegionTree() {
             <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
               ${isLiked ? '❤️ いいね済み' : '🤍 いいね！'} (${likesCount})
             </button>
+            <div class="pop-visit-row">
+              <button type="button" class="pop-visit-btn ${getVisitStatus(sid) === 'want' ? 'want-active' : ''}" onclick="setVisitStatus('${sid}', 'want')">
+                ${getVisitStatus(sid) === 'want' ? '📍 行きたい中' : '📍 行ってみたい！'}
+              </button>
+              <button type="button" class="pop-visit-btn ${getVisitStatus(sid) === 'done' ? 'done-active' : ''}" onclick="setVisitStatus('${sid}', 'done')">
+                ${getVisitStatus(sid) === 'done' ? '✅ 行った！(済)' : '✅ 行った！'}
+              </button>
+            </div>
             <a class="pop-gmap" href="${gmapUrl}" target="_blank" rel="noopener">📍 Googleマップで開く</a>
             ${xPostButtonHtml}
             <div class="pop-row-btns">
@@ -3783,6 +3791,136 @@ guideSlider.addEventListener('scroll', () => {
     };
 
     loadAuthorProfiles();
+    // ===== テーマ切り替え（モダン / 旅の手帳・localStorage保存） =====
+    const THEME_STORAGE_KEY = 'seichispot_theme';
+
+    function applySiteTheme(theme) {
+      const isNotebook = theme === 'notebook';
+      document.body.classList.toggle('theme-notebook', isNotebook);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === (isNotebook ? 'notebook' : 'modern'));
+      });
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isNotebook ? 'notebook' : 'modern');
+      } catch {}
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applySiteTheme(btn.dataset.theme);
+        showToast(btn.dataset.theme === 'notebook' ? '📒 旅の手帳テーマに切り替えました！' : '✨ モダンテーマに戻しました');
+      });
+    });
+
+    try {
+      applySiteTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'modern');
+    } catch {
+      applySiteTheme('modern');
+    }
+
+    // ===== 旅の手帳：行ってみたい！ / 行った！（localStorage保存） =====
+    const VISIT_STORAGE_KEY = 'seichispot_visits_v1';
+    let notebookTab = 'want';
+
+    function loadVisitsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(VISIT_STORAGE_KEY) || '{}') || {};
+      } catch { return {}; }
+    }
+
+    function getVisitStatus(spotId) {
+      return loadVisitsMap()[String(spotId)] || '';
+    }
+
+    window.setVisitStatus = (spotId, status) => {
+      const sid = String(spotId);
+      const mapV = loadVisitsMap();
+      if (mapV[sid] === status) {
+        delete mapV[sid];
+        showToast('旅の手帳から外しました');
+      } else {
+        mapV[sid] = status;
+        showToast(status === 'done' ? '✅ 「行った！(済)」スタンプを押しました！' : '📍 「行ってみたい！」に保存しました！');
+      }
+      try { localStorage.setItem(VISIT_STORAGE_KEY, JSON.stringify(mapV)); } catch {}
+
+      const targetSpot = allSpots.find(x => String(x.id) === sid);
+      const layer = layerBySpotId[sid];
+      if (targetSpot && layer) {
+        layer.setPopupContent(buildPopupHtml(targetSpot));
+        layer.openPopup();
+      }
+      if (currentUser) renderMyPostsInAccount();
+    };
+
+    window.switchNotebookTab = (tab) => {
+      notebookTab = tab;
+      document.getElementById('nbTabWant')?.classList.toggle('active', tab === 'want');
+      document.getElementById('nbTabDone')?.classList.toggle('active', tab === 'done');
+      document.getElementById('nbTabMine')?.classList.toggle('active', tab === 'mine');
+      renderMyPostsInAccount(true);
+    };
+
+    // 既存の renderMyPostsInAccount を旅の手帳3タブ対応に上書き
+    renderMyPostsInAccount = function(withFlip = false) {
+      const box = document.getElementById('myPostsList');
+      const countEl = document.getElementById('myPostsCount');
+      if (!box || !countEl) return;
+
+      const visits = loadVisitsMap();
+      let items = [];
+      let emptyMsg = '';
+
+      if (notebookTab === 'want') {
+        items = allSpots.filter(s => visits[String(s.id)] === 'want');
+        emptyMsg = '「📍 行ってみたい！」を押した聖地がここに並びます。';
+      } else if (notebookTab === 'done') {
+        items = allSpots.filter(s => visits[String(s.id)] === 'done');
+        emptyMsg = '現地に行ったら「✅ 行った！」を押して「済」スタンプを集めましょう！';
+      } else {
+        items = currentUser ? allSpots.filter(s => s.user_id && String(s.user_id) === String(currentUser.id)) : [];
+        emptyMsg = 'まだ投稿がありません。「+ 聖地投稿」から最初の聖地を追加してみましょう！';
+      }
+
+      countEl.textContent = `${items.length}件`;
+      box.innerHTML = '';
+
+      if (withFlip) {
+        box.classList.remove('nb-page-flip');
+        void box.offsetWidth;
+        box.classList.add('nb-page-flip');
+      }
+
+      if (items.length === 0) {
+        box.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); padding:10px 4px; text-align:center;">${emptyMsg}</div>`;
+        return;
+      }
+
+      items.forEach(s => {
+        const sid = String(s.id);
+        const likes = spotLikesMap[sid] || 0;
+        const shareText = encodeURIComponent(`【${s.title}】(${s.prefecture || '日本'}) に聖地巡礼してきました！✅ #聖地巡礼 #聖地Spot`);
+        const shareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
+        const rightHtml = notebookTab === 'done'
+          ? `<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+               <span class="stamp-done">済</span>
+               <a href="${shareUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="background:#14171a; color:#fff; padding:4px 8px; border-radius:6px; font-size:0.7rem; font-weight:700; text-decoration:none;">𝕏</a>
+             </div>`
+          : `<span style="font-size:0.74rem; color:var(--accent); font-weight:700; flex-shrink:0;">地図へ →</span>`;
+
+        const row = document.createElement('div');
+        row.className = 'my-post-item';
+        row.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.title)}</div>
+            <div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(s.prefecture || '日本')} ・ ❤️ ${likes}</div>
+          </div>
+          ${rightHtml}
+        `;
+        row.onclick = () => { document.getElementById('authModal').classList.remove('open'); closeMobilePanels(); focusSpotOnMap(s); };
+        box.appendChild(row);
+      });
+    };
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
