@@ -2764,8 +2764,8 @@ function focusSpotOnMap(s) {
 
       sorted.forEach(s => {
         const catObj = CATEGORIES.find(c => c.id === s.normCat) || CATEGORIES[0];
-        const subObj = catObj.subs.find(x => x.id === s.normSub);
-        const icon = catObj.icon || '📍';
+const genreObj = GENRES.find(g => g.id === s.genre);
+const icon = genreObj ? genreObj.icon : (catObj.icon || '📍');
         const pinColor = catObj.color || '#e11d48';
         const catName = catObj.name;
         const lineCount = s.lines ? s.lines.length : 0;
