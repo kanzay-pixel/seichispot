@@ -1173,6 +1173,108 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       background-size: 18px 18px;
       border: 2px solid #d6c5ad;
     }
+    /* ===== 📒 手帳の上部インデックス・マーカー（4枚） ===== */
+    #authModal .modal {
+      position: relative;
+      overflow: visible;
+      margin-top: 38px;
+      padding-top: 22px;
+    }
+    #authModal .modal-inner-scroll {
+      max-height: 76dvh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .nb-top-markers {
+      position: absolute;
+      top: -34px;
+      left: 14px;
+      right: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 5;
+    }
+    .nb-marker {
+      border: 1.5px solid #d6c5ad;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 7px 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
+      transform: translateY(4px);
+    }
+    .nb-marker:hover {
+      transform: translateY(1px);
+    }
+    .nb-marker.active {
+      transform: translateY(0);
+      padding-bottom: 10px;
+      z-index: 6;
+      box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.1);
+    }
+    /* 4枚それぞれのパステルカラー */
+    .nb-marker.m-profile { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .nb-marker.m-want    { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    .nb-marker.m-done    { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .nb-marker.m-mine    { background: #fef9c3; color: #a16207; border-color: #fde047; }
+
+    /* モダンテーマのときは白ベースのスッキリした枠に */
+    body:not(.theme-notebook) .nb-marker.active {
+      border-bottom: 2px solid #ffffff;
+    }
+    body.theme-notebook .nb-marker.active {
+      border-bottom: 2px solid #fffdf7;
+    }
+    /* ===== 📒 手帳の左横：金属のリング（ダブルリング） ===== */
+    body.theme-notebook #authModal .modal {
+      padding-left: 44px; /* リングの分の余白をあける */
+    }
+
+    body.theme-notebook #authModal .modal::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      bottom: 20px;
+      left: -14px;
+      width: 44px;
+      pointer-events: none;
+      z-index: 10;
+      /* 紙の丸穴 ＋ 銀色のツインリングを縦に繰り返し描画 */
+      background-image:
+        /* 左側のリング（光沢グラデーション） */
+        linear-gradient(180deg, #9ca3af 0%, #f3f4f6 35%, #6b7280 75%, #4b5563 100%),
+        linear-gradient(180deg, #9ca3af 0%, #f3f4f6 35%, #6b7280 75%, #4b5563 100%),
+        /* 紙に開いた丸いパンチ穴 */
+        radial-gradient(circle at 32px 24px, #a89f91 0px, #a89f91 6px, #e5d8c5 7px, transparent 8px);
+      background-size:
+        34px 5px,
+        34px 5px,
+        44px 48px;
+      background-position:
+        0px 16px,
+        0px 26px,
+        0px 0px;
+      background-repeat: repeat-y;
+      filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.25));
+    }
+
+    /* スマホで見切れないように少し調整 */
+    @media (max-width: 520px) {
+      body.theme-notebook #authModal .modal {
+        margin-left: 16px;
+        padding-left: 38px;
+      }
+      body.theme-notebook #authModal .modal::before {
+        left: -12px;
+      }
+    }
   </style>
 </head>
 <body>
