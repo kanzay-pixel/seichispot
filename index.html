@@ -1232,48 +1232,31 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     body.theme-notebook .nb-marker.active {
       border-bottom: 2px solid #fffdf7;
     }
-    /* ===== 📒 手帳の左横：金属のリング（ダブルリング） ===== */
-    body.theme-notebook #authModal .modal {
-      padding-left: 44px; /* リングの分の余白をあける */
+    /* ===== 📒 手帳サイズを全タブでピタッと固定（ガタつき防止） ===== */
+    #authModal .modal {
+      display: flex;
+      flex-direction: column;
+      height: 520px;        /* お好みで 480px〜560px に調整OK */
+      max-height: 82dvh;
     }
-
-    body.theme-notebook #authModal .modal::before {
-      content: "";
-      position: absolute;
-      top: 20px;
-      bottom: 20px;
-      left: -14px;
-      width: 44px;
-      pointer-events: none;
-      z-index: 10;
-      /* 紙の丸穴 ＋ 銀色のツインリングを縦に繰り返し描画 */
-      background-image:
-        /* 左側のリング（光沢グラデーション） */
-        linear-gradient(180deg, #9ca3af 0%, #f3f4f6 35%, #6b7280 75%, #4b5563 100%),
-        linear-gradient(180deg, #9ca3af 0%, #f3f4f6 35%, #6b7280 75%, #4b5563 100%),
-        /* 紙に開いた丸いパンチ穴 */
-        radial-gradient(circle at 32px 24px, #a89f91 0px, #a89f91 6px, #e5d8c5 7px, transparent 8px);
-      background-size:
-        34px 5px,
-        34px 5px,
-        44px 48px;
-      background-position:
-        0px 16px,
-        0px 26px,
-        0px 0px;
-      background-repeat: repeat-y;
-      filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.25));
+    #authModal #authLoggedInBox {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
     }
-
-    /* スマホで見切れないように少し調整 */
-    @media (max-width: 520px) {
-      body.theme-notebook #authModal .modal {
-        margin-left: 16px;
-        padding-left: 38px;
-      }
-      body.theme-notebook #authModal .modal::before {
-        left: -12px;
-      }
+    #authModal .modal-inner-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    #authModal .my-posts-list {
+      max-height: none;     /* 中のリストも手帳の高さに合わせて自動で伸びる */
+    }
+    #authModal .modal-actions {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
   </style>
 </head>
