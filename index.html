@@ -3965,12 +3965,38 @@ guideSlider.addEventListener('scroll', () => {
       if (currentUser) renderMyPostsInAccount();
     };
 
+    notebookTab = 'profile';
+
     window.switchNotebookTab = (tab) => {
       notebookTab = tab;
+      document.getElementById('nbTabProfile')?.classList.toggle('active', tab === 'profile');
       document.getElementById('nbTabWant')?.classList.toggle('active', tab === 'want');
       document.getElementById('nbTabDone')?.classList.toggle('active', tab === 'done');
       document.getElementById('nbTabMine')?.classList.toggle('active', tab === 'mine');
-      renderMyPostsInAccount(true);
+
+      const profilePanel = document.getElementById('nbPanelProfile');
+      const listPanel = document.getElementById('nbPanelList');
+      const titleEl = document.getElementById('nbListTitle');
+
+      if (tab === 'profile') {
+        if (profilePanel) {
+          profilePanel.style.display = 'block';
+          profilePanel.classList.remove('nb-page-flip');
+          void profilePanel.offsetWidth;
+          profilePanel.classList.add('nb-page-flip');
+        }
+        if (listPanel) listPanel.style.display = 'none';
+      } else {
+        if (profilePanel) profilePanel.style.display = 'none';
+        if (listPanel) listPanel.style.display = 'block';
+        if (titleEl) {
+          titleEl.textContent =
+            tab === 'want' ? '📍 行ってみたい！' :
+            tab === 'done' ? '✅ 行った！（済スタンプ）' :
+            '📝 あなたの投稿一覧';
+        }
+        renderMyPostsInAccount(true);
+      }
     };
 
     // 既存の renderMyPostsInAccount を旅の手帳3タブ対応に上書き
