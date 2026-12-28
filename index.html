@@ -1177,17 +1177,43 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     #authModal .modal {
       position: relative;
       overflow: visible;
-      margin-top: 38px;
+      display: flex;
+      flex-direction: column;
+      height: 540px;
+      max-height: 82dvh;
+      margin-top: 48px;
       padding-top: 22px;
+      padding-bottom: 16px;
+    }
+    #authModal #authLoggedInBox {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      height: 100%;
+      min-height: 0;
     }
     #authModal .modal-inner-scroll {
-      max-height: 76dvh;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding-right: 2px;
+      padding-right: 4px;
+    }
+    #authModal .my-posts-list {
+      max-height: none;
+    }
+    #authModal .modal-actions {
+      flex-shrink: 0;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: none;
+    }
+    .nb-page-flip {
+      animation: none !important;
+      transform: none !important;
     }
     .nb-top-markers {
       position: absolute;
-      top: -34px;
+      top: -44px;
       left: 14px;
       right: 14px;
       display: grid;
