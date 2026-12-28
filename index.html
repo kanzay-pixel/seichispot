@@ -2428,7 +2428,7 @@ function normalizeForSearch(str) {
         btn.textContent = `👤 ${dispName}`;
         btn.classList.add('logged-in');
         loggedOutBox.style.display = 'none';
-        loggedInBox.style.display = 'block';
+        loggedInBox.style.display = 'flex';
         document.getElementById('userEmailDisplay').textContent = `メール：${currentUser.email}${adminBadge}`;
         document.getElementById('editNicknameInput').value = dispName;
         document.getElementById('editXHandle').value = currentUser.user_metadata?.x_handle || '';
