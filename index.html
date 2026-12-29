@@ -1436,6 +1436,74 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         font-size: 0.72rem;
       }
     }
+    /* ===== ポップアップの縦スクロール＆右上に固定された「✕」閉じるボタン ===== */
+    .leaflet-popup-content-wrapper {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: auto !important;
+    }
+    .pop-card {
+      max-height: 62vh;
+      overflow-y: auto;
+      padding: 14px 14px 12px;
+      box-sizing: border-box;
+    }
+    .pop-card::-webkit-scrollbar {
+      width: 5px;
+    }
+    .pop-card::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    /* 共通のフローティング「✕」閉じるボタン（地図ポップアップ＋全モーダル） */
+    .leaflet-container a.leaflet-popup-close-button,
+    .modal-close-fab {
+      position: absolute !important;
+      top: 10px !important;
+      right: 10px !important;
+      width: 30px !important;
+      height: 30px !important;
+      line-height: 28px !important;
+      text-align: center !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 50% !important;
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22) !important;
+      cursor: pointer !important;
+      z-index: 1000 !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover,
+    .modal-close-fab:hover {
+      background: #f1f5f9 !important;
+      color: #e11d48 !important;
+    }
+
+    /* モーダル本体がスクロールしても「✕」が右上に残るようにする */
+    .modal-close-sticky {
+      position: sticky !important;
+      top: 0;
+      float: right;
+      margin: -4px -4px 8px 8px;
+      z-index: 1000;
+    }
+
+    @media (max-width: 960px) {
+      .pop-card {
+        max-height: 55dvh;
+      }
+    }
   </style>
 </head>
 <body>
