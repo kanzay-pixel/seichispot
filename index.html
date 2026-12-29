@@ -1523,6 +1523,11 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
 
     <!-- MAPA CENTRAL -->
     <main id="map">
+      <!-- スポット / モデルコース 切り替えボタン -->
+      <div class="map-mode-switch" id="mapModeSwitch">
+        <button type="button" class="mode-switch-btn active" id="modeSpotBtn" onclick="setMapViewMode('spot')">📍 スポット</button>
+        <button type="button" class="mode-switch-btn" id="modeCourseBtn" onclick="setMapViewMode('course')">🗺️ モデルコース</button>
+      </div>
       <!-- 現在地（GPS）ボタン -->
       <button type="button" id="locateMeBtn" class="map-locate-btn" title="現在地を表示" aria-label="現在地を表示">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
