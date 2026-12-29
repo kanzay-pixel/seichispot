@@ -1910,7 +1910,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       </div>
       <div class="field">
         <label>📍 ジョイントする既存ピンを選択（押した順に ① ② ③… になります）</label>
-        <input type="search" id="courseSpotSearch" placeholder="スポット名・作品名で絞り込み..." />
+        <button type="button" class="btn-sec" id="pickCoursePinsMapBtn" style="width:100%; margin-bottom:6px; border-color:#0284c7; color:#0369a1; font-weight:800;">
+          🗺️ マップからピンを直接選ぶ（おすすめ）
+        </button>
+        <input type="search" id="courseSpotSearch" placeholder="またはスポット名・作品名で検索して追加..." />
         <div id="courseCandidateList" class="course-candidate-list"></div>
         <div style="font-size:0.74rem; font-weight:800; color:#0369a1; margin-top:8px;">選択中の順番：</div>
         <div id="courseSelectedList" class="course-selected-list"></div>
