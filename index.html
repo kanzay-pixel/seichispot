@@ -1675,6 +1675,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
   <!-- MODAL RANKING -->
   <div class="modal-backdrop" id="badgesModal">
     <div class="modal">
+      <button type="button" class="modal-close-fab modal-close-sticky" onclick="document.getElementById('badgesModal').classList.remove('open')">×</button>
       <h2>🏅 今月のランキング・マスター</h2>
       <div class="rank-tabs">
         <button type="button" class="rank-tab-btn active" id="tabMonthlyRank">🏆 今月のランキング</button>
@@ -1938,7 +1939,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
           <h2 id="authorModalName" style="margin:0;">👤 投稿者</h2>
           <div id="authorModalSns" class="author-sns-row"></div>
         </div>
-        <button type="button" class="btn-sec" style="padding:4px 9px;" onclick="document.getElementById('authorModal').classList.remove('open')">✕</button>
+        <button type="button" class="modal-close-fab modal-close-sticky" onclick="document.getElementById('authorModal').classList.remove('open')">✕</button>
       </div>
       <div id="authorModalStats" class="author-stats-row"></div>
       <button type="button" class="btn-sec" id="authorFilterMapBtn" style="width:100%; margin-bottom:10px; border-color:var(--accent); color:var(--accent-dark);">
@@ -2095,7 +2096,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
   <div class="modal guide-modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h2 style="margin:0; font-size:1.05rem;">📖 はじめての方へ（使い方）</h2>
-      <button type="button" class="btn-sec" style="padding:4px 9px;" id="closeGuideBtn">✕</button>
+      <button type="button" class="modal-close-fab modal-close-sticky" id="closeGuideBtn">✕</button>
     </div>
     <div class="guide-slider" id="guideSlider">
       <div class="guide-slide">
