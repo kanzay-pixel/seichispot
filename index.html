@@ -4282,6 +4282,355 @@ items.forEach(s => {
       });
       
     };
+    // ===== モデルコース機能（スポット / コース 切り替え＆既存ピンジョイント） =====
+    let mapViewMode = 'spot'; // 'spot' | 'course'
+    let selectedCourseSpotIds = [];
+    let isDrawingCourseLine = false;
+
+    const mapModeSwitchEl = document.getElementById('mapModeSwitch');
+    if (mapModeSwitchEl) {
+      L.DomEvent.disableClickPropagation(mapModeSwitchEl);
+      L.DomEvent.disableScrollPropagation(mapModeSwitchEl);
+    }
+
+    function isCourseSpot(s) {
+      return s && (s.shapeType === 'course' || (Array.isArray(s.app_tags) && s.app_tags.includes('course')));
+    }
+
+    function parseCourseMeta(rawDesc) {
+      const idx = String(rawDesc || '').indexOf(SHAPE_PREFIX);
+      if (idx === -1) return { spotIds: [], lines: null };
+      try {
+        const parsed = JSON.parse(String(rawDesc).slice(idx + SHAPE_PREFIX.length));
+        return {
+          spotIds: Array.isArray(parsed.spotIds) ? parsed.spotIds.map(String) : [],
+          lines: normalizeLinesArray(parsed.lines || parsed.points)
+        };
+      } catch {
+        return { spotIds: [], lines: null };
+      }
+    }
+
+    window.setMapViewMode = (mode) => {
+      mapViewMode = mode === 'course' ? 'course' : 'spot';
+      document.getElementById('modeSpotBtn')?.classList.toggle('active', mapViewMode === 'spot');
+      document.getElementById('modeCourseBtn')?.classList.toggle('active', mapViewMode === 'course');
+      const titleEl = document.getElementById('listSectionTitle');
+      if (titleEl) titleEl.textContent = mapViewMode === 'course' ? '🗺️ モデルコース一覧' : (sortMode === 'likes' ? '❤️ 人気の聖地' : '📡 新着の聖地');
+      renderSpots();
+    };
+
+    function initCourseFormSelects() {
+      const gSel = document.getElementById('courseGenre');
+      const sgSel = document.getElementById('courseSubGenre');
+      const pSel = document.getElementById('coursePref');
+      if (gSel && gSel.options.length <= 1) {
+        GENRES.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g.id; opt.textContent = `${g.icon} ${g.name}`;
+          gSel.appendChild(opt);
+        });
+        gSel.addEventListener('change', () => {
+          sgSel.innerHTML = '<option value="">指定なし</option>';
+          const found = GENRES.find(x => x.id === gSel.value);
+          if (found) found.subs.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id; opt.textContent = s.name;
+            sgSel.appendChild(opt);
+          });
+        });
+      }
+      if (pSel && pSel.options.length <= 1) {
+        pSel.innerHTML = `<option value="">-- 都道府県を選択 --</option>` +
+          REGIONS.flatMap(r => r.prefs).map(p => `<option value="${p}">${p}</option>`).join('');
+      }
+    }
+
+    function renderCourseCandidates() {
+      const box = document.getElementById('courseCandidateList');
+      if (!box) return;
+      const q = (document.getElementById('courseSpotSearch')?.value || '').trim().toLowerCase();
+      const candidates = allSpots.filter(s => !isCourseSpot(s)).filter(s => {
+        if (!q) return true;
+        return `${s.title} ${s.animeTitle || ''} ${s.prefecture || ''}`.toLowerCase().includes(q);
+      });
+      box.innerHTML = '';
+      if (candidates.length === 0) {
+        box.innerHTML = '<div style="font-size:0.76rem; color:var(--muted); padding:4px;">該当するスポットがありません</div>';
+        return;
+      }
+      candidates.slice(0, 40).forEach(s => {
+        const sid = String(s.id);
+        const already = selectedCourseSpotIds.includes(sid);
+        const row = document.createElement('div');
+        row.className = 'course-candidate-item';
+        row.innerHTML = `
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(s.title)} <small style="color:var(--muted);">(${escapeHtml(s.prefecture || '日本')})</small></span>
+          <button type="button" class="btn-sec" style="padding:2px 8px; font-size:0.7rem; ${already ? 'background:#e0f2fe; color:#0369a1;' : ''}">${already ? '追加済' : '＋追加'}</button>
+        `;
+        row.onclick = () => {
+          if (!selectedCourseSpotIds.includes(sid)) {
+            selectedCourseSpotIds.push(sid);
+            renderCourseSelected();
+            renderCourseCandidates();
+          }
+        };
+        box.appendChild(row);
+      });
+    }
+
+    function renderCourseSelected() {
+      const box = document.getElementById('courseSelectedList');
+      if (!box) return;
+      box.innerHTML = '';
+      if (selectedCourseSpotIds.length === 0) {
+        box.innerHTML = '<div style="font-size:0.76rem; color:var(--muted);">上のリストから順番にスポットを追加してください</div>';
+        return;
+      }
+      selectedCourseSpotIds.forEach((sid, idx) => {
+        const s = allSpots.find(x => String(x.id) === sid);
+        const title = s ? s.title : `スポットID: ${sid}`;
+        const row = document.createElement('div');
+        row.className = 'course-selected-item';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+            <span class="course-selected-num">${idx + 1}</span>
+            <span style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(title)}</span>
+          </div>
+          <button type="button" class="btn-sec" style="padding:2px 7px; font-size:0.7rem;">×</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          selectedCourseSpotIds.splice(idx, 1);
+          renderCourseSelected();
+          renderCourseCandidates();
+        };
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById('courseSpotSearch')?.addEventListener('input', renderCourseCandidates);
+    document.getElementById('coursePhotoFile')?.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      const prev = document.getElementById('coursePhotoPreview');
+      if (f) { prev.src = URL.createObjectURL(f); prev.style.display = 'block'; }
+      else prev.style.display = 'none';
+    });
+
+    document.getElementById('openCourseBtn')?.addEventListener('click', () => {
+      if (!currentUser) {
+        openAfterAuth = false; setAuthMode('login');
+        document.getElementById('authModal').classList.add('open');
+        showToast('コース投稿にはログインが必要です');
+        return;
+      }
+      initCourseFormSelects();
+      selectedCourseSpotIds = [];
+      document.getElementById('courseTitle').value = '';
+      document.getElementById('courseAnime').value = '';
+      document.getElementById('courseGenre').value = '';
+      document.getElementById('courseSubGenre').innerHTML = '<option value="">指定なし</option>';
+      document.getElementById('coursePref').value = '';
+      document.getElementById('coursePhotoFile').value = '';
+      document.getElementById('coursePhotoPreview').style.display = 'none';
+      document.getElementById('courseLineInput').value = '';
+      document.getElementById('courseDesc').value = '';
+      document.getElementById('courseSpotSearch').value = '';
+      renderCourseCandidates();
+      renderCourseSelected();
+      document.getElementById('courseModal').classList.add('open');
+    });
+
+    document.getElementById('closeCourseBtn')?.addEventListener('click', () => {
+      document.getElementById('courseModal').classList.remove('open');
+    });
+
+    document.getElementById('startCourseDrawBtn')?.addEventListener('click', () => {
+      isDrawingCourseLine = true;
+      currentShapeMode = 'line';
+      const raw = document.getElementById('courseLineInput').value.trim();
+      draftBranches = [[]];
+      if (raw) {
+        const pts = raw.split('\n').map(l => l.trim().split(/[,\s]+/).map(Number)).filter(p => p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1]));
+        if (pts.length > 0) draftBranches = [pts];
+      }
+      isDrawingOnMap = true;
+      document.getElementById('courseModal').classList.remove('open');
+      document.getElementById('drawBanner').classList.add('open');
+      updateDraftPreview();
+    });
+
+    const origFinishDraw = document.getElementById('finishDrawBtn').onclick;
+    document.getElementById('finishDrawBtn').onclick = () => {
+      if (isDrawingCourseLine) {
+        isDrawingCourseLine = false;
+        isDrawingOnMap = false;
+        document.getElementById('drawBanner').classList.remove('open');
+        document.getElementById('courseLineInput').value = draftBranches
+          .filter(b => b.length > 0)
+          .map(b => b.map(p => `${p[0]}, ${p[1]}`).join('\n')).join('\n---\n');
+        draftLayer.clearLayers();
+        document.getElementById('courseModal').classList.add('open');
+        return;
+      }
+      if (origFinishDraw) origFinishDraw();
+    };
+
+    document.getElementById('saveCourseBtn')?.addEventListener('click', async () => {
+      const title = document.getElementById('courseTitle').value.trim();
+      const animeTitle = document.getElementById('courseAnime').value.trim();
+      const genre = document.getElementById('courseGenre').value;
+      const sub_genre = document.getElementById('courseSubGenre').value || null;
+      const prefecture = document.getElementById('coursePref').value;
+      let description = document.getElementById('courseDesc').value.trim();
+
+      if (!title) return alert('コース名を入力してください');
+      if (!genre) return alert('ジャンルを選択してください');
+      if (!prefecture) return alert('都道府県を選択してください');
+      if (selectedCourseSpotIds.length < 2) return alert('2か所以上の既存ピンをジョイントしてください');
+
+      const linkedSpots = selectedCourseSpotIds
+        .map(id => allSpots.find(x => String(x.id) === id))
+        .filter(s => s && isFinite(s.lat) && isFinite(s.lng));
+
+      if (linkedSpots.length < 2) return alert('有効なピンが2か所以上見つかりませんでした');
+
+      const rawLine = document.getElementById('courseLineInput').value.trim();
+      let lines = null;
+      if (rawLine) {
+        lines = rawLine.split(/\n\s*\n|\n---+\n/).map(block =>
+          block.split('\n').map(l => l.trim().split(/[,\s]+/).map(Number)).filter(p => p.length >= 2 && !isNaN(p[0]) && !isNaN(p[1]))
+        ).filter(b => b.length >= 2);
+      }
+      if (!lines || lines.length === 0) {
+        lines = [linkedSpots.map(s => [s.lat, s.lng])];
+      }
+
+      const lat = linkedSpots[0].lat;
+      const lng = linkedSpots[0].lng;
+
+      const btn = document.getElementById('saveCourseBtn');
+      btn.disabled = true; btn.textContent = '保存中...';
+
+      let photo_url = null;
+      const photoFile = document.getElementById('coursePhotoFile').files[0];
+      if (photoFile) {
+        try { photo_url = await uploadSpotPhoto(photoFile); }
+        catch (err) { btn.disabled = false; btn.textContent = 'コースを投稿'; return alert('写真アップロード失敗: ' + err.message); }
+      }
+
+      if (animeTitle) description += `\n__ANIME__:${animeTitle}`;
+      description += `${SHAPE_PREFIX}${JSON.stringify({ type: 'course', spotIds: selectedCourseSpotIds, lines })}`;
+
+      const payload = {
+        title, category: 'town', subcategory: 'town_other', genre, sub_genre,
+        prefecture, region: '日本', lat, lng,
+        rain_ok: false, verified: false, near_station: false, caution: false,
+        description, app_tags: ['anime', 'seichispot', 'course'], photo_url,
+        user_id: currentUser ? currentUser.id : null,
+        author_name: currentUser ? getUserDisplayName(currentUser) : 'ゲスト'
+      };
+
+      const { error } = await sb.from('spots').insert([payload]);
+      btn.disabled = false; btn.textContent = 'コースを投稿';
+      if (error) return alert('保存エラー: ' + error.message);
+
+      document.getElementById('courseModal').classList.remove('open');
+      await loadSpots();
+      setMapViewMode('course');
+      showToast('モデルコースを投稿しました！');
+    });
+
+    // 既存の renderSpots を「📍 スポット / 🗺️ モデルコース」両対応にラップ
+    const _baseRenderSpots = renderSpots;
+    renderSpots = function() {
+      if (mapViewMode === 'spot') {
+        const backup = allSpots;
+        allSpots = backup.filter(s => !isCourseSpot(s));
+        _baseRenderSpots();
+        allSpots = backup;
+        return;
+      }
+
+      // モデルコースモード描画
+      markersLayer.clearLayers();
+      layerBySpotId = {};
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const courses = allSpots.filter(s => isCourseSpot(s)).filter(s => {
+        if (selectedPrefs.size > 0 && !selectedPrefs.has(s.prefecture)) return false;
+        if (selectedGenreSubs.size > 0 && !selectedGenreSubs.has(s.sub_genre || s.subGenre || '')) return false;
+        if (q) {
+          const hay = `${s.title} ${s.animeTitle || ''} ${s.prefecture || ''} ${s.cleanDesc || ''} ${getSpotAuthorName(s)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('visibleCount').textContent = `${courses.length}件`;
+      const list = document.getElementById('recentList');
+      list.innerHTML = '';
+
+      if (courses.length === 0) {
+        list.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); padding:10px; text-align:center;">まだモデルコースがありません。「＋ コース投稿」から最初のコースを作ってみましょう！</div>';
+        return;
+      }
+
+      courses.forEach(c => {
+        const meta = parseCourseMeta(c.description);
+        const linked = meta.spotIds.map(id => allSpots.find(x => String(x.id) === id)).filter(Boolean);
+        const lines = (meta.lines && meta.lines.length > 0) ? meta.lines : [linked.map(p => [p.lat, p.lng])];
+        const sid = String(c.id);
+        const authorLabel = escapeHtml(getSpotAuthorName(c));
+
+        const stopsHtml = linked.map((st, i) => `<div style="font-size:0.78rem; padding:2px 0;"><strong>${i + 1}.</strong> ${escapeHtml(st.title)}</div>`).join('');
+        const coursePop = `
+          <div class="pop-card">
+            <div class="pop-author"><span>🗺️ コース作成：${authorLabel}</span></div>
+            ${c.photo_url ? `<img class="pop-photo" src="${escapeHtml(c.photo_url)}" alt="" />` : ''}
+            <h3>${escapeHtml(c.title)}</h3>
+            ${c.animeTitle ? `<div class="pop-anime-badge">📺 ${escapeHtml(c.animeTitle)}</div>` : ''}
+            <div class="pop-desc">${escapeHtml(c.cleanDesc || '')}</div>
+            <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:6px 8px; margin-top:6px;">
+              ${stopsHtml || '<div style="font-size:0.75rem; color:var(--muted);">紐づけピンなし</div>'}
+            </div>
+          </div>
+        `;
+
+        let lineLayer = null;
+        if (lines.length > 0 && lines[0].length >= 2) {
+          lineLayer = L.polyline(lines, { color: '#0284c7', weight: 5, opacity: 0.9, dashArray: '10, 10', className: 'animated-anime-line' })
+            .addTo(markersLayer).bindPopup(coursePop);
+          layerBySpotId[sid] = lineLayer;
+        }
+
+        linked.forEach((st, idx) => {
+          const numIcon = L.divIcon({
+            className: '',
+            html: `<div class="course-num-pin">${idx + 1}</div>`,
+            iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14]
+          });
+          L.marker([st.lat, st.lng], { icon: numIcon }).addTo(markersLayer).bindPopup(buildPopupHtml(st));
+        });
+
+        const card = document.createElement('div');
+        card.className = 'recent-card';
+        const thumb = c.photo_url ? `<img src="${escapeHtml(c.photo_url)}" alt="" />` : '🗺️';
+        card.innerHTML = `
+          <div class="recent-thumb">${thumb}</div>
+          <div class="recent-info">
+            <div class="recent-author"><span>👤 作成：${authorLabel}</span><span>📍 ${linked.length}か所</span></div>
+            <h4>${escapeHtml(c.title)}</h4>
+            ${c.animeTitle ? `<div class="anime-tag-line">📺 ${escapeHtml(c.animeTitle)}</div>` : ''}
+            <div class="loc">${escapeHtml(c.prefecture || '日本')} ・ モデルコース</div>
+          </div>
+        `;
+        card.onclick = () => {
+          closeMobilePanels();
+          if (lineLayer && lineLayer.getBounds) map.fitBounds(lineLayer.getBounds(), { padding: [50, 50], maxZoom: 15 });
+          else if (isFinite(c.lat) && isFinite(c.lng)) map.setView([c.lat, c.lng], 13);
+        };
+        list.appendChild(card);
+      });
+    };
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
