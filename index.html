@@ -1591,30 +1591,31 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         pointer-events: none;
       }
 
-      /* 折りたたむ / 戻す のつまみボタン（★登録1〜4の右端付近に常駐） */
+     
+      /* 折りたたむ / 戻す の中央ピル型ボタン（▲ 折りたたむ / ▼ 検索・投稿） */
       .mobile-header-toggle {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         position: fixed;
-        top: 6px;
-        right: 8px;
+        left: 50%;
+        transform: translateX(-50%);
         z-index: 1200;
-        width: 30px;
+        width: auto;
         height: 24px;
+        padding: 0 12px;
         border-radius: 999px;
         border: 1.5px solid #bae6fd;
-        background: rgba(255, 255, 255, 0.94);
+        background: rgba(255, 255, 255, 0.96);
         color: #0369a1;
         font-size: 0.72rem;
-        font-weight: 900;
+        font-weight: 800;
+        white-space: nowrap;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
         cursor: pointer;
       }
       body:not(.header-collapsed) .mobile-header-toggle {
-        top: auto;
-        bottom: auto;
-        top: 132px; /* 開いているときはバーのすぐ下に配置 */
+        top: 132px; /* 開いているときの高さ（ズレていればこの数字を微調整） */
       }
       body.header-collapsed .mobile-header-toggle {
         top: 8px;
