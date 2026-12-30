@@ -2329,7 +2329,11 @@ function normalizeForSearch(str) {
       renderSpots();
       const targetSpot = allSpots.find(x => String(x.id) === sid);
       const layer = layerBySpotId[sid];
-      if (targetSpot && layer) { layer.setPopupContent(buildPopupHtml(targetSpot)); layer.openPopup(); }
+      if (targetSpot && layer) {
+        const html = isCourseSpot(targetSpot) ? buildCoursePopupHtml(targetSpot) : buildPopupHtml(targetSpot);
+        layer.setPopupContent(html);
+        layer.openPopup();
+      }
     };
 
     function compressImage(file, maxWidth = 1100, quality = 0.78) {
@@ -3703,7 +3707,8 @@ guideSlider.addEventListener('scroll', () => {
       const targetSpot = allSpots.find(x => String(x.id) === sid);
       const layer = layerBySpotId[sid];
       if (targetSpot && layer) {
-        layer.setPopupContent(buildPopupHtml(targetSpot));
+        const html = isCourseSpot(targetSpot) ? buildCoursePopupHtml(targetSpot) : buildPopupHtml(targetSpot);
+        layer.setPopupContent(html);
         layer.openPopup();
       }
       if (currentUser) renderMyPostsInAccount();
