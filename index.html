@@ -4686,7 +4686,56 @@ items.forEach(s => {
         }
       }
     };
-    
+    // ===== 全モーダル＆スポットカードに左右2つの「✕」と自動スクロールを付与（ウェルカム除く） =====
+    (function setupDualCloseAndResponsiveModals() {
+      // 1. スポットカード（#spotCardModal）に左右の✕を追加
+      const spotDialog = document.querySelector('#spotCardModal .spot-card-dialog');
+      if (spotDialog && !spotDialog.querySelector('.dual-close-left')) {
+        ['left', 'right'].forEach(side => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `dual-close-btn dual-close-${side}`;
+          btn.setAttribute('aria-label', '閉じる');
+          btn.textContent = '✕';
+          btn.onclick = () => closeSpotCardModal();
+          spotDialog.appendChild(btn);
+        });
+      }
+
+      // 2. すべての .modal-backdrop（#welcomeModal以外）に左右の✕と内側スクロールを付与
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        if (backdrop.id === 'welcomeModal') return;
+        const modal = backdrop.querySelector('.modal');
+        if (!modal) return;
+
+        // #authModal はすでに .modal-inner-scroll を持っているためスキップ
+        if (backdrop.id !== 'authModal' && !modal.querySelector('.modal-inner-auto-scroll')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'modal-inner-auto-scroll';
+          while (modal.firstChild) {
+            wrap.appendChild(modal.firstChild);
+          }
+          modal.appendChild(wrap);
+        }
+
+        if (!modal.querySelector('.dual-close-left')) {
+          ['left', 'right'].forEach(side => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `dual-close-btn dual-close-${side}`;
+            btn.setAttribute('aria-label', '閉じる');
+            btn.textContent = '✕';
+            btn.onclick = () => {
+              backdrop.classList.remove('open');
+              // 投稿フォームを閉じたときに描画中フラグ等も安全にリセット
+              if (backdrop.id === 'addModal' && typeof resetAddForm === 'function') resetAddForm();
+              if (backdrop.id === 'courseModal' && typeof resetCourseForm === 'function') resetCourseForm();
+            };
+            modal.appendChild(btn);
+          });
+        }
+      });
+    })();
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
