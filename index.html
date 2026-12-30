@@ -2886,8 +2886,12 @@ function focusSpotOnMap(s) {
           if (!selectedGenreSubs.has(sg)) return false;
         }
         if (activeFavFilters.size > 0) {
-          const hayFav = `${s.title} ${s.animeTitle || ''} ${s.cleanDesc || ''}`.toLowerCase();
-          const matched = Array.from(activeFavFilters).some(kw => hayFav.includes(kw));
+          const hayFav = `${s.title} ${s.animeTitle || ''} ${s.animeAliases || ''} ${s.cleanDesc || ''}`.toLowerCase();
+          const normHayFav = normalizeForSearch(hayFav);
+          const matched = Array.from(activeFavFilters).some(kw => {
+            const normKw = normalizeForSearch(kw);
+            return hayFav.includes(kw) || (normKw && normHayFav.includes(normKw));
+          });
           if (!matched) return false;
         }
         if (q) {
