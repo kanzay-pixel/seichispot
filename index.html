@@ -2698,6 +2698,7 @@ function buildRegionTree() {
       const s = allSpots.find(x => String(x.id) === String(id));
       if (!s) return;
       map.closePopup();
+      if (typeof closeSpotCardModal === 'function') closeSpotCardModal();
       editingSpotId = s.id; editingExistingPhotoUrl = s.photo_url || null;
       document.getElementById('addModalTitle').textContent = '✏️ 聖地情報を編集';
       document.getElementById('spotTitle').value = s.title || '';
@@ -2737,6 +2738,7 @@ function buildRegionTree() {
     window.deleteSpotById = async (id) => {
       if (!confirm('この聖地を削除してもよろしいですか？')) return;
       map.closePopup();
+      if (typeof closeSpotCardModal === 'function') closeSpotCardModal();
       const { error } = await sb.from('spots').delete().eq('id', id);
       if (error) alert('削除エラー: ' + error.message);
       else { showToast('聖地を削除しました'); await loadSpots(); }
