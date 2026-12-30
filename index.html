@@ -5100,7 +5100,7 @@ items.forEach(s => {
     if (mobileHeaderToggleBtn) {
       mobileHeaderToggleBtn.addEventListener('click', () => {
         const collapsed = document.body.classList.toggle('header-collapsed');
-        mobileHeaderToggleBtn.textContent = collapsed ? '▼' : '▲';
+        mobileHeaderToggleBtn.textContent = collapsed ? '▼ 検索・投稿' : '▲ 折りたたむ';
         setTimeout(() => { map.invalidateSize(); }, 280);
       });
     }
