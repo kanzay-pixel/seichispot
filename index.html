@@ -2812,28 +2812,30 @@ function buildRegionTree() {
           ${photoHtml}
           <h3>${escapeHtml(s.title)}</h3>
           ${animeBadgeHtml}
-          <div class="pop-sub">📍 ${escapeHtml(s.prefecture || '日本')} ・ ${escapeHtml(catName)}</div>
+          <div class="course-meta-row">
+            <span class="pop-sub" style="margin:0;">📍 ${escapeHtml(s.prefecture || '日本')} ・ ${escapeHtml(catName)}</span>
+            <a class="course-x-mini" href="${shareUrl}" target="_blank" rel="noopener">𝕏 シェア</a>
+          </div>
           <div class="pop-badges">${badges}</div>
           <div class="pop-desc">${escapeHtml(s.cleanDesc || '')}</div>
           <div class="pop-actions">
-            <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
-              ${isLiked ? '❤️ いいね済み' : '🤍 いいね！'} (${likesCount})
-            </button>
-            <div class="pop-visit-row">
+            <a class="pop-gmap" href="${escapeHtml(gmapUrl)}" target="_blank" rel="noopener">📍 Googleマップで開く</a>
+            ${xPostButtonHtml}
+            <div class="pop-row-3">
+              <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
+                ${isLiked ? '❤️' : '🤍'} いいね(${likesCount})
+              </button>
               <button type="button" class="pop-visit-btn ${getVisitStatus(sid) === 'want' ? 'want-active' : ''}" onclick="setVisitStatus('${sid}', 'want')">
-                ${getVisitStatus(sid) === 'want' ? '📍 行きたい中' : '📍 行ってみたい！'}
+                ${getVisitStatus(sid) === 'want' ? '📍 行きたい中' : '📍 行きたい'}
               </button>
               <button type="button" class="pop-visit-btn ${getVisitStatus(sid) === 'done' ? 'done-active' : ''}" onclick="setVisitStatus('${sid}', 'done')">
-                ${getVisitStatus(sid) === 'done' ? '✅ 行った！(済)' : '✅ 行った！'}
+                ${getVisitStatus(sid) === 'done' ? '✅ 済' : '✅ 行った！'}
               </button>
             </div>
-            <a class="pop-gmap" href="${gmapUrl}" target="_blank" rel="noopener">📍 Googleマップで開く</a>
-            ${xPostButtonHtml}
-            <div class="pop-row-btns">
-              <a class="pop-x-btn" href="${shareUrl}" target="_blank" rel="noopener">𝕏 シェア</a>
+            <div class="pop-row-3">
+              ${canModerate ? `<button type="button" class="pop-edit-btn" onclick="editSpotById('${sid}')">✏️ 編集</button><button type="button" class="pop-del-btn" onclick="deleteSpotById('${sid}')">🗑️ 削除</button>` : ''}
               <button type="button" class="pop-rep-btn" onclick="openReportModal('${sid}', '${escapeHtml(s.title).replace(/'/g, "\\'")}')">⚠️ 情報修正</button>
             </div>
-            ${ownerControls}
           </div>
         </div>
       `;
