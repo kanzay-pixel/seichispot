@@ -3141,6 +3141,7 @@ function initAddFormSelects() {
       document.getElementById('addModal').classList.remove('open');
       // すべてのポップアップを確実に閉じる
       map.closePopup();
+      if (typeof closeSpotCardModal === 'function') closeSpotCardModal();
       document.querySelectorAll('.leaflet-popup').forEach(el => el.remove());
       document.getElementById('drawBanner').classList.add('open');
       updateDraftPreview();
@@ -3149,6 +3150,7 @@ function initAddFormSelects() {
       draftBranches = parsePolyTextareaToBranches();
       isDrawingOnMap = true;
       document.getElementById('addModal').classList.remove('open');
+      if (typeof closeSpotCardModal === 'function') closeSpotCardModal();
       document.getElementById('drawBanner').classList.add('open');
       updateDraftPreview();
     };
