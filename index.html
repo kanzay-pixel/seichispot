@@ -934,20 +934,67 @@
       .welcome-card { margin-top: 72px; padding-top: 64px; }
       .welcome-mascot { top: -166px; width: 98%; }
     }
-    /* ===== ポップアップを画面中央に浮かせて表示（PC・スマホ共通：地図を下に押し下げない） ===== */
-    .leaflet-popup {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      bottom: auto !important;
-      right: auto !important;
-      transform: translate(-50%, -50%) !important;
-      margin: 0 !important;
-      z-index: 1800 !important;
+    /* ===== 画面中央の独立スポットカード（モーダル） ===== */
+    .spot-card-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1900;
     }
-    .leaflet-popup-tip-container {
-      display: none !important;
+    .spot-card-backdrop.open { display: flex; }
+
+    .spot-card-dialog {
+      position: relative;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 14px 16px;
+      width: min(86vw, 320px);
+      max-height: 85dvh;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      overflow: visible;
     }
+    body.theme-notebook .spot-card-dialog {
+      background: #fff9db;
+      border: 1px solid #f0e3a0;
+      border-radius: 4px;
+    }
+    body.theme-notebook .spot-card-dialog::before {
+      content: "";
+      position: absolute;
+      top: -9px; left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 78px; height: 18px;
+      background: rgba(244, 114, 182, 0.48);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .spot-card-close {
+      position: absolute;
+      top: 50%;
+      right: -15px;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .spot-card-close:hover { background: #f1f5f9; color: #e11d48; }
   </style>
 </head>
 <body>
