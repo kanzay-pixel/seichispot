@@ -3137,6 +3137,7 @@ function initAddFormSelects() {
       draftBranches = (!isNaN(lat) && !isNaN(lng)) ? [[[lat, lng]]] : [[]];
       isDrawingOnMap = true;
       document.getElementById('addModal').classList.remove('open');
+      map.closePopup();
       document.getElementById('drawBanner').classList.add('open');
       updateDraftPreview();
     };
