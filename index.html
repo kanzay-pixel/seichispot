@@ -934,6 +934,20 @@
       .welcome-card { margin-top: 72px; padding-top: 64px; }
       .welcome-mascot { top: -166px; width: 98%; }
     }
+    /* ===== ポップアップを画面中央に浮かせて表示（PC・スマホ共通：地図を下に押し下げない） ===== */
+    .leaflet-popup {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      bottom: auto !important;
+      right: auto !important;
+      transform: translate(-50%, -50%) !important;
+      margin: 0 !important;
+      z-index: 1800 !important;
+    }
+    .leaflet-popup-tip-container {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
