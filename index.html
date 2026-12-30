@@ -3137,7 +3137,9 @@ function initAddFormSelects() {
       draftBranches = (!isNaN(lat) && !isNaN(lng)) ? [[[lat, lng]]] : [[]];
       isDrawingOnMap = true;
       document.getElementById('addModal').classList.remove('open');
+      // すべてのポップアップを確実に閉じる
       map.closePopup();
+      document.querySelectorAll('.leaflet-popup').forEach(el => el.remove());
       document.getElementById('drawBanner').classList.add('open');
       updateDraftPreview();
     };
