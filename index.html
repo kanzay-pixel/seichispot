@@ -1,4 +1,4 @@
-<!DOCTYPE html>A
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -1436,36 +1436,61 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
         font-size: 0.72rem;
       }
     }
-    /* ===== ポップアップの縦スクロール＆右上に固定された「✕」閉じるボタン ===== */
+    /* ===== 地図ポップアップ：テープ表示維持＋説明文のみスクロール＋右中央の半外出し「✕」 ===== */
     .leaflet-popup-content-wrapper {
       position: relative;
-      overflow: hidden;
-      padding: 0;
+      overflow: visible !important; /* 付箋の上のテープが見切れないようにする */
     }
     .leaflet-popup-content {
-      margin: 0 !important;
-      width: auto !important;
+      margin: 13px 16px !important; /* Leaflet本来の見やすい余白・横幅に戻す */
+      width: min(82vw, 310px) !important; /* スマホで細くならないように幅を確保 */
     }
-    .pop-card {
-      max-height: 62vh;
+
+    /* 説明文だけを縦スクロールにする（あなたのコードのクラス名 .pop-desc に対応） */
+    .pop-desc {
+      max-height: 96px;
       overflow-y: auto;
-      padding: 14px 14px 12px;
-      box-sizing: border-box;
+      padding-right: 4px;
+      margin-bottom: 8px;
     }
-    .pop-card::-webkit-scrollbar {
-      width: 5px;
+    .pop-desc::-webkit-scrollbar {
+      width: 4px;
     }
-    .pop-card::-webkit-scrollbar-thumb {
+    .pop-desc::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 999px;
     }
 
-    /* 共通のフローティング「✕」閉じるボタン（地図ポップアップ＋全モーダル） */
-    .leaflet-container a.leaflet-popup-close-button,
-    .modal-close-fab {
+    /* 地図ポップアップの「✕」：右端・上下の真ん中に半分だけ外に出す */
+    .leaflet-container a.leaflet-popup-close-button {
       position: absolute !important;
-      top: 10px !important;
-      right: 10px !important;
+      top: 50% !important;
+      right: -15px !important; /* 30pxボタンの半分(15px)だけ外に出す */
+      transform: translateY(-50%) !important;
+      width: 30px !important;
+      height: 30px !important;
+      line-height: 28px !important;
+      text-align: center !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 50% !important;
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22) !important;
+      z-index: 1000 !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .leaflet-container a.leaflet-popup-close-button:hover {
+      background: #f1f5f9 !important;
+      color: #e11d48 !important;
+    }
+
+    /* 他のモーダル用の共通フローティング「✕」 */
+    .modal-close-fab {
       width: 30px !important;
       height: 30px !important;
       line-height: 28px !important;
@@ -1484,13 +1509,10 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       align-items: center !important;
       justify-content: center !important;
     }
-    .leaflet-container a.leaflet-popup-close-button:hover,
     .modal-close-fab:hover {
       background: #f1f5f9 !important;
       color: #e11d48 !important;
     }
-
-    /* モーダル本体がスクロールしても「✕」が右上に残るようにする */
     .modal-close-sticky {
       position: sticky !important;
       top: 0;
@@ -1500,8 +1522,11 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     }
 
     @media (max-width: 960px) {
-      .pop-card {
-        max-height: 55dvh;
+      .leaflet-popup-content {
+        width: min(76vw, 290px) !important; /* 右に半分出た×が画面端からはみ出さない幅 */
+      }
+      .pop-desc {
+        max-height: 82px;
       }
     }
   </style>
