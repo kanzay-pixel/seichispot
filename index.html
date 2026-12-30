@@ -934,15 +934,15 @@
       .welcome-card { margin-top: 72px; padding-top: 64px; }
       .welcome-mascot { top: -166px; width: 98%; }
     }
-    /* ===== 画面中央の独立スポットカード（モーダル） ===== */
+    /* ===== 画面中央の独立スポットカード（サイズ自動調整＋左右2つの✕） ===== */
     .spot-card-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.35);
+      background: rgba(15, 23, 42, 0.38);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 16px 26px; /* 左右の✕が画面端に切れないための余白 */
       z-index: 1900;
     }
     .spot-card-backdrop.open { display: flex; }
@@ -953,10 +953,17 @@
       color: var(--ink);
       border-radius: 12px;
       padding: 14px 16px;
-      width: min(86vw, 320px);
-      max-height: 85dvh;
+      width: min(82vw, 330px);
+      max-height: 82dvh;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
       overflow: visible;
+      display: flex;
+      flex-direction: column;
+    }
+    #spotCardBody {
+      overflow-y: auto;
+      max-height: calc(82dvh - 28px);
+      padding-right: 2px;
     }
     body.theme-notebook .spot-card-dialog {
       background: #fff9db;
@@ -972,12 +979,40 @@
       background: rgba(244, 114, 182, 0.48);
       border-radius: 2px;
       pointer-events: none;
+      z-index: 4;
     }
 
-    .spot-card-close {
+    /* ===== すべてのモーダル（ウェルカム除く）：画面サイズ自動調整 ===== */
+    .modal-backdrop {
+      padding: 16px 26px !important; /* 左右の✕がはみ出さない余白 */
+    }
+    .modal-backdrop .modal {
+      position: relative !important;
+      width: min(82vw, 470px) !important;
+      max-width: 100% !important;
+      max-height: 82dvh !important;
+      overflow: visible !important; /* 左右の✕を見切れさせない */
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-backdrop .guide-modal {
+      width: min(84vw, 720px) !important;
+    }
+    /* モーダルの中身だけを縦スクロールさせる */
+    .modal-inner-auto-scroll {
+      overflow-y: auto;
+      max-height: calc(82dvh - 36px);
+      padding-right: 2px;
+    }
+    /* 写真の高さも画面サイズに合わせて自動調整 */
+    .pop-photo {
+      height: clamp(110px, 20dvh, 165px) !important;
+    }
+
+    /* ===== 左右2つの丸い「✕」閉じるボタン（共通・PC＆スマホ） ===== */
+    .dual-close-btn {
       position: absolute;
       top: 50%;
-      right: -15px;
       transform: translateY(-50%);
       width: 32px;
       height: 32px;
@@ -988,13 +1023,23 @@
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 5;
+      z-index: 20;
+      padding: 0;
+      line-height: 1;
     }
-    .spot-card-close:hover { background: #f1f5f9; color: #e11d48; }
+    .dual-close-btn:hover {
+      background: #f1f5f9;
+      color: #e11d48;
+    }
+    .dual-close-left  { left: -16px; }
+    .dual-close-right { right: -16px; }
+
+    /* 旧ボタンは非表示にする（二重表示防止） */
+    .spot-card-close { display: none !important; }
   </style>
 </head>
 <body>
