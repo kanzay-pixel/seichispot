@@ -4573,17 +4573,75 @@ items.forEach(s => {
         </div>
       `;
     }
+// ===== 画面中央の独立スポットカード制御 =====
+    let activeCardSpotId = null;
 
-    // アイコン／コースをタップしたとき、地図を下に押し下げず中央に寄せる（PC・スマホ共通）
-    map.on('popupopen', (e) => {
-      const popup = e.popup;
-      if (!popup) return;
-      popup.options.autoPan = false;
-      const latlng = popup.getLatLng();
+    window.openSpotCardModal = (html, latlng, spotId) => {
+      activeCardSpotId = spotId ? String(spotId) : null;
+      const body = document.getElementById('spotCardBody');
+      const modal = document.getElementById('spotCardModal');
+      if (!body || !modal) return;
+      body.innerHTML = html;
+      modal.classList.add('open');
+
+      // 先にアイコン／ルートを画面中央に寄せておく（閉じるときにどれか分かる）
       if (latlng) {
         map.panTo(latlng, { animate: true, duration: 0.25 });
       }
+    };
+
+    window.closeSpotCardModal = () => {
+      document.getElementById('spotCardModal')?.classList.remove('open');
+      activeCardSpotId = null;
+    };
+
+    // Leafletのポップアップが開こうとしたら横取りして、地図と切り離した中央カードとして開く
+    map.on('popupopen', (e) => {
+      const popup = e.popup;
+      if (!popup) return;
+      const html = popup.getContent();
+      const latlng = popup.getLatLng();
+
+      // どのスポットか特定（いいね・行きたい更新用）
+      let foundId = null;
+      const src = popup._source;
+      if (src) {
+        for (const [id, layer] of Object.entries(layerBySpotId)) {
+          if (layer === src) { foundId = id; break; }
+        }
+      }
+
+      map.closePopup(popup);
+      if (typeof html === 'string') {
+        openSpotCardModal(html, latlng, foundId);
+      }
     });
+
+    // いいね／行きたい／行った を押したときに中央カードの中身も最新にする
+    const _origToggleLikeSpot = window.toggleLikeSpot;
+    window.toggleLikeSpot = async (spotId) => {
+      await _origToggleLikeSpot(spotId);
+      if (activeCardSpotId === String(spotId)) {
+        const s = allSpots.find(x => String(x.id) === String(spotId));
+        if (s) {
+          document.getElementById('spotCardBody').innerHTML =
+            isCourseSpot(s) ? buildCoursePopupHtml(s) : buildPopupHtml(s);
+        }
+      }
+    };
+
+    const _origSetVisitStatus = window.setVisitStatus;
+    window.setVisitStatus = (spotId, status) => {
+      _origSetVisitStatus(spotId, status);
+      if (activeCardSpotId === String(spotId)) {
+        const s = allSpots.find(x => String(x.id) === String(spotId));
+        if (s) {
+          document.getElementById('spotCardBody').innerHTML =
+            isCourseSpot(s) ? buildCoursePopupHtml(s) : buildPopupHtml(s);
+        }
+      }
+    };
+    
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
