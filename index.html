@@ -1148,6 +1148,14 @@
   <button type="button" class="mobile-fab mobile-fab-right" id="mobileFabList" aria-label="一覧" title="一覧">📋</button>
   <div class="toast" id="toast">Supabase接続中...</div>
 
+  <!-- 画面中央に表示する独立スポットカード -->
+  <div class="spot-card-backdrop" id="spotCardModal" onclick="if(event.target === this) closeSpotCardModal()">
+    <div class="spot-card-dialog">
+      <button type="button" class="spot-card-close" onclick="closeSpotCardModal()" aria-label="閉じる">✕</button>
+      <div id="spotCardBody"></div>
+    </div>
+  </div>
+  
   <!-- MODAL EXPLICACIÓN (?) -->
   <div class="modal-backdrop" id="helpModal">
     <div class="modal">
