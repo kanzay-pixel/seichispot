@@ -1439,33 +1439,26 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
     /* ===== 地図ポップアップ：テープ表示維持＋説明文のみスクロール＋右中央の半外出し「✕」 ===== */
     .leaflet-popup-content-wrapper {
       position: relative;
-      overflow: visible !important; /* 付箋の上のテープが見切れないようにする */
+      overflow: visible !important;
     }
     .leaflet-popup-content {
-      margin: 13px 16px !important; /* Leaflet本来の見やすい余白・横幅に戻す */
-      width: min(82vw, 310px) !important; /* スマホで細くならないように幅を確保 */
+      margin: 13px 16px !important;
+      width: min(82vw, 310px) !important;
     }
-
-    /* 説明文だけを縦スクロールにする（あなたのコードのクラス名 .pop-desc に対応） */
     .pop-desc {
       max-height: 96px;
       overflow-y: auto;
       padding-right: 4px;
       margin-bottom: 8px;
     }
-    .pop-desc::-webkit-scrollbar {
-      width: 4px;
-    }
-    .pop-desc::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
+    .pop-desc::-webkit-scrollbar { width: 4px; }
+    .pop-desc::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
     /* 地図ポップアップの「✕」：右端・上下の真ん中に半分だけ外に出す */
     .leaflet-container a.leaflet-popup-close-button {
       position: absolute !important;
       top: 50% !important;
-      right: -15px !important; /* 30pxボタンの半分(15px)だけ外に出す */
+      right: -15px !important;
       transform: translateY(-50%) !important;
       width: 30px !important;
       height: 30px !important;
@@ -1489,7 +1482,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       color: #e11d48 !important;
     }
 
-    /* 他のモーダル用の共通フローティング「✕」 */
+    /* 共通フローティング「✕」（他のモーダル用） */
     .modal-close-fab {
       width: 30px !important;
       height: 30px !important;
@@ -1509,10 +1502,7 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       align-items: center !important;
       justify-content: center !important;
     }
-    .modal-close-fab:hover {
-      background: #f1f5f9 !important;
-      color: #e11d48 !important;
-    }
+    .modal-close-fab:hover { background: #f1f5f9 !important; color: #e11d48 !important; }
     .modal-close-sticky {
       position: sticky !important;
       top: 0;
@@ -1521,12 +1511,129 @@ details.cat-accordion > summary::-webkit-details-marker { display: none; }
       z-index: 1000;
     }
 
+    /* ===== コースポップアップ：距離＋Xシェア横並び、タブ、ボタン2行圧縮 ===== */
+    .course-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 4px 0 8px;
+      flex-wrap: wrap;
+    }
+    .course-x-mini {
+      background: #14171a;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .course-pop-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .course-pop-tab {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .course-pop-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .pop-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .pop-row-3 > * {
+      padding: 6px 4px !important;
+      font-size: 0.7rem !important;
+      white-space: nowrap;
+      text-align: center;
+      justify-content: center;
+    }
+
+    /* ===== スマホ用：上部ヘッダー折りたたみボタン（PCでは非表示） ===== */
+    .mobile-header-toggle {
+      display: none;
+    }
+
     @media (max-width: 960px) {
       .leaflet-popup-content {
-        width: min(76vw, 290px) !important; /* 右に半分出た×が画面端からはみ出さない幅 */
+        width: min(76vw, 290px) !important;
       }
-      .pop-desc {
-        max-height: 82px;
+      .pop-desc { max-height: 82px; }
+
+      /* 上部ヘッダーを折りたたみ可能にする（★登録1〜4は常に上部に残す） */
+      header, .ranking-bar {
+        transition: all 0.25s ease;
+        overflow: hidden;
+      }
+      body.header-collapsed header,
+      body.header-collapsed .ranking-bar {
+        max-height: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        border: none !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* 折りたたむ / 戻す のつまみボタン（★登録1〜4の右端付近に常駐） */
+      .mobile-header-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 6px;
+        right: 8px;
+        z-index: 1200;
+        width: 30px;
+        height: 24px;
+        border-radius: 999px;
+        border: 1.5px solid #bae6fd;
+        background: rgba(255, 255, 255, 0.94);
+        color: #0369a1;
+        font-size: 0.72rem;
+        font-weight: 900;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+        cursor: pointer;
+      }
+      body:not(.header-collapsed) .mobile-header-toggle {
+        top: auto;
+        bottom: auto;
+        top: 132px; /* 開いているときはバーのすぐ下に配置 */
+      }
+      body.header-collapsed .mobile-header-toggle {
+        top: 8px;
+      }
+      body.header-collapsed .map-fav-float {
+        padding-right: 38px; /* ▼ボタンと★登録が被らないように余白 */
+      }
+
+      /* 「スポット / モデルコース」切替を下の中央（左右丸ボタンの間）へ移動 */
+      .map-mode-switch {
+        top: auto !important;
+        bottom: 24px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        z-index: 1700 !important;
+      }
+      .mode-switch-btn {
+        padding: 7px 12px !important;
+        font-size: 0.74rem !important;
       }
     }
   </style>
