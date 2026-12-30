@@ -4955,10 +4955,8 @@ items.forEach(s => {
         const shareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
 
         const ownerBtnsHtml = canEdit ? `
-          <div class="pop-owner-btns">
-            <button type="button" class="pop-edit-btn" onclick="editCourseById('${sid}')">✏️ 編集</button>
-            <button type="button" class="pop-del-btn" onclick="deleteSpotById('${sid}')">🗑️ 削除</button>
-          </div>
+          <button type="button" class="pop-edit-btn" onclick="editCourseById('${sid}')">✏️ 編集</button>
+          <button type="button" class="pop-del-btn" onclick="deleteSpotById('${sid}')">🗑️ 削除</button>
         ` : '';
 
         const coursePop = `
@@ -4970,34 +4968,48 @@ items.forEach(s => {
             ${c.photo_url ? `<img class="pop-photo" src="${escapeHtml(c.photo_url)}" alt="" />` : ''}
             <h3>${escapeHtml(c.title)}</h3>
             ${c.animeTitle ? `<div class="pop-anime-badge">📺 ${escapeHtml(c.animeTitle)}</div>` : ''}
-            ${distBadgeHtml}
-            <div class="pop-desc">${escapeHtml(c.cleanDesc || '')}</div>
-            <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:6px; margin-top:6px; max-height:190px; overflow-y:auto;">
+            <div class="course-meta-row">
+              ${distBadgeText ? `<span style="display:inline-flex; align-items:center; gap:4px; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; padding:3px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">🚶 ${distBadgeText}</span>` : '<span></span>'}
+              <a class="course-x-mini" href="${shareUrl}" target="_blank" rel="noopener">𝕏 シェア</a>
+            </div>
+            <div class="course-pop-tabs">
+              <button type="button" class="course-pop-tab active" onclick="switchCoursePopTab(this, 'desc')">解説</button>
+              <button type="button" class="course-pop-tab" onclick="switchCoursePopTab(this, 'stops')">スポット一覧 (${linked.length})</button>
+            </div>
+            <div class="course-pop-panel-desc pop-desc">${escapeHtml(c.cleanDesc || '')}</div>
+            <div class="course-pop-panel-stops" style="display:none; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:6px; max-height:150px; overflow-y:auto;">
               ${stopsHtml || '<div style="font-size:0.75rem; color:var(--muted);">紐づけピンなし</div>'}
             </div>
             <div class="pop-actions" style="margin-top:8px;">
-              <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
-                ${isLiked ? '❤️ いいね済み' : '🤍 いいね！'} (${likesCount})
-              </button>
-              <div class="pop-visit-row">
+              <div class="pop-row-3">
+                <button type="button" class="pop-like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikeSpot('${sid}')">
+                  ${isLiked ? '❤️' : '🤍'} いいね(${likesCount})
+                </button>
                 <button type="button" class="pop-visit-btn ${visitStatus === 'want' ? 'want-active' : ''}" onclick="setVisitStatus('${sid}', 'want')">
-                  ${visitStatus === 'want' ? '📍 行きたい中' : '📍 行ってみたい！'}
+                  ${visitStatus === 'want' ? '📍 行きたい中' : '📍 行きたい'}
                 </button>
                 <button type="button" class="pop-visit-btn ${visitStatus === 'done' ? 'done-active' : ''}" onclick="setVisitStatus('${sid}', 'done')">
-                  ${visitStatus === 'done' ? '✅ 行った！(済)' : '✅ 行った！'}
+                  ${visitStatus === 'done' ? '✅ 済' : '✅ 行った！'}
                 </button>
               </div>
-              <div class="pop-row-btns">
-                <a class="pop-x-btn" href="${shareUrl}" target="_blank" rel="noopener">𝕏 シェア</a>
+              <div class="pop-row-3">
+                ${ownerBtnsHtml}
                 <button type="button" class="pop-rep-btn" onclick="openReportModal('${sid}', '${escapeHtml(c.title).replace(/'/g, "\\'")}')">⚠️ 情報修正</button>
               </div>
-              ${ownerBtnsHtml}
             </div>
           </div>
         `;
 
         let lineLayer = null;
         if (lines.length > 0 && lines[0].length >= 2) {
+          // 透明で太い当たり判定用の線を下に敷いて、スマホで1発でタップできるようにする
+          L.polyline(lines, {
+            color: '#0284c7',
+            weight: 26,
+            opacity: 0,
+            interactive: true
+          }).addTo(markersLayer).bindPopup(coursePop);
+
           lineLayer = L.polyline(lines, {
             color: '#0284c7',
             weight: 6,
@@ -5070,7 +5082,27 @@ items.forEach(s => {
         setTimeout(() => { m.openPopup(); }, 120);
       }
     };
-      
+      // コースポップアップ内のタブ切り替え（解説 / スポット一覧）
+    window.switchCoursePopTab = (btn, tab) => {
+      const card = btn.closest('.pop-card');
+      if (!card) return;
+      card.querySelectorAll('.course-pop-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const descEl = card.querySelector('.course-pop-panel-desc');
+      const stopsEl = card.querySelector('.course-pop-panel-stops');
+      if (descEl) descEl.style.display = tab === 'desc' ? 'block' : 'none';
+      if (stopsEl) stopsEl.style.display = tab === 'stops' ? 'block' : 'none';
+    };
+
+    // スマホ用：上部ヘッダーの折りたたみ（★登録1〜4はそのまま上に残す）
+    const mobileHeaderToggleBtn = document.getElementById('mobileHeaderToggleBtn');
+    if (mobileHeaderToggleBtn) {
+      mobileHeaderToggleBtn.addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('header-collapsed');
+        mobileHeaderToggleBtn.textContent = collapsed ? '▼' : '▲';
+        setTimeout(() => { map.invalidateSize(); }, 280);
+      });
+    }
   </script>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
